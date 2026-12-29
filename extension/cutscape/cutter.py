@@ -40,6 +40,9 @@ BOARD_MAKERS = {'303a', '2e8a', '239a', '1366', '1915'}
 #: What adding the same cutter again shouldn't forget (see align)
 LEARNED = ('laser', 'arrow_turn')
 
+#: Nor should adding another: the depth set for each model (see cut_window)
+DEPTHS = 'depths'
+
 #: Serial ports that are never a cutter
 NOT_CUTTERS = re.compile(r'bluetooth|debug-console|wlan', re.I)
 
@@ -49,6 +52,13 @@ IPP = re.compile(r'^(ipps?|dnssd|https?)://', re.I)
 
 class CutterError(Exception):
     pass
+
+
+class SeveralCutters(CutterError):
+    """ More than one connection could be the cutter: the user has to say """
+    def __init__(self, message, found):
+        super(SeveralCutters, self).__init__(message)
+        self.found = found
 
 
 # -----------------------------------------------------------------------------
@@ -421,11 +431,11 @@ def add(model, address='', sysfs=None):
         if not found:
             raise CutterError(scan.nothing_found())
         if len(found) > 1:
-            raise CutterError(
+            raise SeveralCutters(
                 _("More than one possible cutter is connected. Enter the "
                   "address of yours in the Address field and click Apply "
                   "again:") + '\n' + '\n'.join(
-                    '  %s  %s' % (f['address'], f['label']) for f in found))
+                    '  %s  %s' % (f['address'], f['label']) for f in found), found)
         c = found[0]
     try:
         conn, notes, ready = _connect(c, scan, saved, preset.get('serial'))
@@ -437,6 +447,8 @@ def add(model, address='', sysfs=None):
     old = _read()
     if old.get('model', model) == model:
         cutter.update({k: old[k] for k in LEARNED if k in old})
+    if DEPTHS in old:
+        cutter[DEPTHS] = old[DEPTHS]
     save(cutter)
 
     name = model if model != devices.CUSTOM else _("cutter")
@@ -445,7 +457,11 @@ def add(model, address='', sysfs=None):
     if c['label']:
         lines[0] += ' ' + _("It calls itself {device}.").format(
             device=c['label'])
-    lines += notes
+    if ready and notes:
+        #: What it took to connect it matters less than what to do next
+        lines[0] += ' ' + ' '.join(notes)
+    else:
+        lines += notes
     if model == devices.CUSTOM:
         lines.append(_("Set its language and steps per mm on Cut's Device "
                        "tab."))
@@ -459,7 +475,10 @@ def add(model, address='', sysfs=None):
 def _usual(preset):
     """ What's known of a model that the dialogs don't apply by themselves """
     lines = []
-    if preset.get('blade'):
+    if preset.get('cut'):
+        lines.append(_("Cut knows its speed and blade offset: leave both at 0 "
+                       "to use them."))
+    elif preset.get('blade'):
         lines.append(_("Its usual blade offset is {offset:g} mm.").format(
             offset=preset['blade']))
     if preset.get('force'):

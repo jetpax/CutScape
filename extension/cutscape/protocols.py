@@ -2,6 +2,7 @@
 Cutter command languages. Each protocol turns moves in device steps into
 the bytes the cutter expects. Ported from Inkcut (inkcut/device/protocols upstream).
 """
+import math
 
 
 class Protocol(object):
@@ -234,6 +235,25 @@ class GCode(Protocol):
 
     def end(self, x, y):
         return self.move(x, y, False) + 'M2\n'
+
+
+def gcode_seconds(data, rapid=1500.0):
+    """ About how long G-code from GCode takes: the moves at their feeds, in
+    mm/min, and rapid for those without one
+    """
+    at, feed, minutes = {}, 0.0, 0.0
+    for line in data.splitlines():
+        words = line.split()
+        if not words or words[0] not in ('G00', 'G01', 'G0', 'G1'):
+            continue
+        to = {w[0]: float(w[1:]) for w in words[1:]}
+        feed = to.pop('F', feed)
+        length = math.sqrt(sum((v - at.get(k, 0.0)) ** 2
+                               for k, v in to.items()))
+        at.update(to)
+        minutes += length / (
+            feed if words[0][-1] == '1' and feed else rapid)
+    return minutes * 60
 
 
 PROTOCOLS = {p.name: p for p in (HPGL, DMPL, GPGL, CAMMGL1, GCode)}

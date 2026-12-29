@@ -332,6 +332,23 @@ inkex path ops is the main porting cost.
   `XDG_DATA_DIRS` set as Inkscape sets them. `Gtk.OffscreenWindow.present()`
   segfaults. The venv has no GTK, so `tests/test_cutscape_align_window.py`
   skips there.
+- **CutScape's window on macOS:** it's another program's (Python's), so it opened
+  behind Inkscape, and with Stage Manager as a thumbnail at the side, which looked like
+  Apply did nothing. `notify.to_front` makes the program an accessory (no stage of its
+  own), floats the window and takes the focus; GTK's `keep_above` didn't. Checked on
+  macOS 27.3 by window order. Inkscape leaves the extension's own dialog open after
+  Apply, so Add Cutter's .inx has no visible params, and `implements-custom-gui`:
+  `add_window.py` is its only window. Not yet seen from Inkscape's own menu.
+- **CutScape's windows** (`add_window.py`, `cut_window.py`) are contents only, driven by
+  their buttons in `tests/test_cutscape_windows.py`; `notify.window` shows them, and
+  `notify._dark` follows Inkscape's theme. The venv has no GTK, so run those tests with
+  Inkscape's Python too.
+- **Cut's window** is for G-code on a serial port. Stop on GRBL is `!`, wait for `Hold:0`,
+  Ctrl-X, then the preset's `gcode_start`, which lifts the tools; a reset while moving would
+  lose the position. Tried on a stand-in only, never on a machine. The time is an estimate from
+  the G-code (46 s for a job that took 51).
+- **Presets** may have `cut` (speed, blade offset for Cut's 0), `machine` and `use` (one machine
+  set up for several uses, which the window switches between) and `depth_max`.
 - **macOS crash:** Inkscape 1.4 launched from a shell with `ulimit -n` around
   1M crashes in GLib's spawn whenever it runs any extension. Launch it with a
   normal limit.

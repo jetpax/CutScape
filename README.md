@@ -86,6 +86,14 @@ First, add your cutter: plug it in, switch it on, and use
    away.
 5. Choose **Send to the cutter** and click **Apply**.
 
+A G-code machine on a serial port says when it's done, so CutScape first shows
+the size and about how long it takes, and cuts when you click **Cut**. While it
+cuts you can see the time left, and **Stop** halts the machine and lifts the
+tool. If the machine can't report its status, **Stop** only ends the sending.
+Stop hasn't been tried on a real machine yet, so keep its power switch in reach.
+
+<img src="docs/images/cutscape-cut-window.png" width="420" alt="The window before a cut: its size and time, what the cutter is set up for, and the depth">
+
 To send again with the same settings, use **Extensions → Previous Extension**.
 
 <p>
@@ -97,7 +105,7 @@ To send again with the same settings, use **Extensions → Previous Extension**.
 
 | Tab | Setting | |
 |---|---|---|
-| Cut | Speed, Force | Sent to the cutter. 0 leaves the cutter's own setting. G-code needs a speed. |
+| Cut | Speed, Force | Sent to the cutter. 0 leaves the cutter's own setting. G-code needs a speed; the Cricut Maker 3 presets have one for 0. |
 | | Passes | Cut everything this many times. Closed shapes are cut as one continuous loop. |
 | | Overcut | Run past the start of closed shapes so the ends meet (1 mm by default). |
 | | Blade offset | Drag-knife correction: about 0.25 mm for a 45° blade, 0.5 mm for 60°. Leave at 0 if your cutter corrects for it itself. |
@@ -134,11 +142,11 @@ translations.
 
 1. Plug the cutter in and switch it on.
 2. Open **Extensions → CutScape → Add Cutter…**, choose your model, and click
-   **Apply**.
+   **Add**. The same window tells you when it's ready.
 3. In **Cut…**, choose **Send a 50 mm test square** and click **Apply**. It
    ignores the drawing. Measure the square to check the scale.
 
-<img src="docs/images/cutscape-add-cutter.png" width="420" alt="The Add Cutter dialog: the cutter's model, and an optional address">
+<img src="docs/images/cutscape-add-cutter.png" width="420" alt="Add Cutter: a search field and the list of models">
 
 Add Cutter finds the cutter and sets up the best connection for your system:
 
@@ -160,9 +168,8 @@ If this needs an administrator, the system asks for the password in its own
 prompt, and CutScape never sees it. Where there's no prompt (over SSH, say),
 CutScape shows the commands to run with `sudo` instead.
 
-**If CutScape finds more than one possible cutter,** it lists their addresses.
-Enter yours in **Address** and click **Apply** again. **Address** also takes
-the name of a printer queue, a device file such as `/dev/cutter`, or a serial
+**If CutScape finds more than one possible cutter,** it lists them: choose
+yours and click **Add** again. **Address** takes the name of a printer queue, a device file such as `/dev/cutter`, or a serial
 port such as `/dev/ttyUSB0`, `/dev/serial/by-id/…` or `COM3`, for a cutter
 connected some other way.
 If CutScape finds nothing, it says so, and lists any printer queues and
@@ -314,8 +321,10 @@ with what happens.
   G-code. The pen goes in holder A and is lowered to Z −6; the fine-point blade
   goes in holder B and cuts paper at Z −8.5 and vinyl at Z −9. The right depth
   depends on how the tool sits in its holder, so try a small shape first.
-  - Set **Speed** to 1 cm/s, and **Blade offset** to 0.25 mm for the blade or 0
-    for the pen.
+  - Leave **Speed** and **Blade offset** at 0: CutScape uses 1 cm/s, and 0.25 mm
+    for the blade.
+  - Before each cut you can switch between vinyl, paper and pen, and set the
+    depth. CutScape remembers the depth for each.
   - Load the mat with the feed button. The job goes in the top right corner of
     its grid: **Margin x** moves it left and **Margin y** down.
   - The size is the 12 × 12 inch mat's. For the longer mat, set **Length** on the

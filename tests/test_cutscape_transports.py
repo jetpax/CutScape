@@ -302,7 +302,7 @@ def test_send_acked_no_reply(monkeypatch):
     s = FakeGrbl(lambda line: b'')
     s.readline = lambda: b''
     with pytest.raises(TransportError, match='No reply to G21'):
-        transports._send_acked(s, b'G21\n', 1)
+        transports._send_acked(s, b'G21\n', 0.1)
 
 
 class BusyGrbl(FakeGrbl):
@@ -374,6 +374,62 @@ def test_send_acked_joins_half_a_reply(quick):
     s.replies = [b'o', b'k\r\n']
     transports._await_ok(s, 'G21', 1, True)
     assert not s.replies
+
+
+class StoppableGrbl(BusyGrbl):
+    """ Slows down when held, and only takes a reset well at a standstill """
+    def __init__(self, home_works=True, **kwargs):
+        super(StoppableGrbl, self).__init__(busy=60, **kwargs)
+        self.home_works, self.held, self.lost = home_works, 0, False
+
+    def write(self, data):
+        if data == b'!':
+            self.state, self.held = 'Hold:1', self.polls
+            return 1
+        if data == b'\x18':
+            self.lost = self.state != 'Hold:0'
+            self.done, self.lines, self.held = None, [], 0
+            self.replies = [b"Grbl 1.1h ['$' for help]\r\n"]
+            return 1
+        if data == b'?' and self.held and self.polls > self.held + 3:
+            self.state = 'Hold:0'
+        if not self.home_works and data.startswith(b'$H'):
+            data = b'M2\n'
+            self.state, self.moving = 'Alarm', False
+        return super(StoppableGrbl, self).write(data)
+
+
+def stop_after(seconds):
+    start = time.monotonic()
+    return lambda: time.monotonic() - start > seconds
+
+
+def test_stop_halts_then_lifts_the_tool(quick):
+    s = StoppableGrbl()
+    start = time.monotonic()
+    with pytest.raises(transports.Stopped, match='its tool is up'):
+        transports._send_acked(s, b'G21\nM2\n', 30, stop_after(0.3),
+                               '$HZ\nG90 G21\n')
+    assert time.monotonic() - start < 2
+    assert not s.lost
+    assert s.lines == [b'$HZ', b'G90 G21']
+
+
+@pytest.mark.parametrize('home_works, home', [(True, ''), (False, '$HZ\n')])
+def test_stop_says_when_the_tool_may_be_down(quick, home_works, home):
+    s = StoppableGrbl(home_works)
+    with pytest.raises(transports.Stopped, match='may still be down'):
+        transports._send_acked(s, b'M2\n', 30, stop_after(0.3), home)
+
+
+def test_stop_without_a_status(quick):
+    """ Another controller gets nothing it may not understand """
+    s = FakeGrbl()
+    with pytest.raises(transports.Stopped, match='may still finish'):
+        transports._send_acked(s, b'G21\nG90\n', 1,
+                               lambda: s.lines[-1:] == [b'G21'])
+    assert b'!' not in s.written and b'\x18' not in s.written
+    assert b'G90' not in s.lines
 
 
 def test_send_acked_never_asks_others_for_a_status(quick):

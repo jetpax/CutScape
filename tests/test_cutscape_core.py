@@ -120,8 +120,10 @@ def test_maker_3_blade_presets(kind, z):
     """ Holder B after both tools have homed, at the material's own depth
     and the speeds that worked, whatever Cut's heights are
     """
-    s = job.Settings(preset='Cricut Maker 3 %s (CutCutGo)' % kind, speed=1,
+    s = job.Settings(preset='Cricut Maker 3 %s (CutCutGo)' % kind,
                      gcode_z_up=5, gcode_z_down=-1)
+    assert (s.speed, s.blade_offset) == (1, 0.25)
+    s.blade_offset = 0
     plan = job.plan([F], 297, s)
     assert not plan.problems()
     lines = job.encode(plan, s).decode().splitlines()
@@ -130,6 +132,24 @@ def test_maker_3_blade_presets(kind, z):
                      'G01 Z0 F300', 'G01 X20 Y30 F1500', 'G01 Z%s F300' % z,
                      'G01 X20 Y0 F600', 'G01 X0 Y0 F600',
                      'G01 Z0 F300', 'G01 X0 Y0 F1500', 'M2']
+
+
+def test_presets_fill_in_only_what_is_left_at_0():
+    maker = 'Cricut Maker 3 vinyl (CutCutGo)'
+    s = job.Settings(preset=maker, speed=2, blade_offset=0.5)
+    assert (s.speed, s.blade_offset) == (2, 0.5)
+    #: The pen has no blade, and other presets leave it to the cutter
+    s = job.Settings(preset='Cricut Maker 3 pen (CutCutGo)')
+    assert (s.speed, s.blade_offset) == (1, 0)
+    s = job.Settings(preset='Summa D760')
+    assert (s.speed, s.blade_offset) == (0, 0)
+
+
+def test_gcode_seconds():
+    """ 60 mm at 600 mm/min, 30 at 300, 25 mm of rapids at 1500 """
+    assert protocols.gcode_seconds(
+        'G21\nG00 X25 Y0\nG01 Z-30 F300\nG01 X25 Y60 F600\nM2\n') == \
+        pytest.approx(1 + 6 + 6)
 
 
 def test_maker_3_pen_preset():
@@ -142,7 +162,9 @@ def test_maker_3_pen_preset():
 
 def test_maker_3_stays_on_the_mat():
     """ The firmware has no soft limits, so the preset has the mat's """
-    s = job.Settings(preset='Cricut Maker 3 paper (CutCutGo)', speed=1)
+    s = job.Settings(preset='Cricut Maker 3 paper (CutCutGo)',
+                     overcut=0)
+    s.blade_offset = 0
     big = [(0, 0), (302, 0), (302, 306)]
     assert job.plan([big], 400, s).problems() == [
         'The job is 302.0 mm wide but the material is only 301.0 mm.',
@@ -375,12 +397,13 @@ def test_inx_presets_match():
     assert values == [cutter.ADDED, devices.CUSTOM] + list(devices.PRESETS)
 
 
-def test_add_cutter_models_match():
+def test_add_cutter_has_no_dialog_of_inkscapes():
+    """ Inkscape would leave it open behind CutScape's own window """
     root = ET.parse('extension/cutscape_add.inx').getroot()
-    model = [p for p in root.iter('{%s}param' % NS['i'])
-             if p.get('name') == 'model'][0]
-    values = [o.get('value') for o in model.iter('{%s}option' % NS['i'])]
-    assert values == [devices.CUSTOM] + list(devices.PRESETS)
+    assert [p.get('name') for p in root.iter('{%s}param' % NS['i'])] == [
+        'entry']
+    effect = root.find('i:effect', NS)
+    assert effect.get('implements-custom-gui') == 'true'
 
 
 def test_inx_params_match_arguments():
@@ -416,7 +439,7 @@ def test_inx_defaults_match_dataclass():
 # Crop Marks
 # -----------------------------------------------------------------------------
 MENU = {
-    'extension/cutscape_add.inx': ('add', {'model', 'address'}),
+    'extension/cutscape_add.inx': ('add', set()),
     'extension/cutscape_remove.inx': ('remove', set()),
     'extension/cutscape_clear.inx': ('clear', set()),
     'extension/cutscape_marks.inx': ('marks', set()),

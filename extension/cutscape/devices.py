@@ -12,7 +12,11 @@ serial is the baud rate and flow control Add Cutter sets up when it finds
 the cutter on a serial port. A G-code preset may also have gcode_start, sent
 before each job, and its own z_up and z_down, which win over Cut's; and
 gcode_travel and gcode_plunge, mm/min, for moves between cuts and for raising
-and lowering the tool, where the controller's own rapids aren't wanted.
+and lowering the tool, where the controller's own rapids aren't wanted. With
+depth_max, how far down the tool can go, the depth can be set before cutting.
+cut has the speed (cm/s) and blade offset to use where Cut's are left at 0.
+Presets with the same machine are one machine set up for different uses, and
+Cut's window lets the user switch between them.
 laser is where a laser pointer's dot is from the blade, along the device's
 axes in millimetres, until the user calibrates it (see align). blade, force
 and speed are its usual blade offset and ranges, for Add Cutter to mention.
@@ -30,18 +34,20 @@ CUSTOM = 'custom'
 
 def _preset(name, protocol='hpgl', width=0.0, length=0.0, steps=None,
             swap_xy=False, invert_x=False, invert_y=False, serial=None,
-            laser=None, blade=None, force=None, speed=None, **options):
+            laser=None, blade=None, force=None, speed=None, cut=None,
+            machine=None, use=None, **options):
     return name, dict(protocol=protocol, width=width, length=length,
                       steps=steps, swap_xy=swap_xy, invert_x=invert_x,
                       invert_y=invert_y, serial=serial, laser=laser,
-                      blade=blade, force=force, speed=speed, options=options)
+                      blade=blade, force=force, speed=speed, cut=cut or {},
+                      machine=machine or name, use=use, options=options)
 
 
 #: What GRBL speaks over USB
 GRBL = dict(baud='115200', flow='none')
 
 
-def _maker3(name, tool, z_down, **options):
+def _maker3(use, tool, z_down):
     """ A Cricut Maker 3 on DnG-Crafts' CutCutGo (github.com/DnG-Crafts/
     cutcutgo): GRBL with X0 at the right edge of the mat's grid and X to the
     left, Y0 at its top edge and Y down the mat. Tool 0 is the pen in holder
@@ -52,12 +58,18 @@ def _maker3(name, tool, z_down, **options):
     jobs written by hand; they change with how the tool sits in its holder.
     """
     start = '$HZ\nG90 G21\nT0\nG1 Z0 F300\n'
+    #: Speed is in whole cm/s; its author cuts at 0.75
+    cut = dict(speed=1)
     if tool:
         start += 'T1\nG1 Z0 F300\nM5\n'
-    return _preset(name, 'gcode', width=301, length=12 * IN, invert_x=True,
-                   invert_y=True, serial=GRBL, gcode_start=start, z_up=0.0,
-                   z_down=z_down, gcode_travel=1500, gcode_plunge=300,
-                   **options)
+        cut['blade_offset'] = 0.25
+    return _preset('Cricut Maker 3 %s (CutCutGo)' % use, 'gcode',
+                   machine='Cricut Maker 3 (CutCutGo)', use=use, width=301,
+                   length=12 * IN, invert_x=True, invert_y=True, serial=GRBL,
+                   gcode_start=start, z_up=0.0, z_down=z_down,
+                   gcode_travel=1500, gcode_plunge=300,
+                   depth_max=10.0 if tool else 9.5, cut=cut)
+
 
 def saga(speed):
     """ Secabo's SAGA-built cutters, from the driver data DrawCut ships for
@@ -94,9 +106,9 @@ PRESETS = OrderedDict([
     #: Inkscape extension lifts to Z0 and cuts paper at Z-8.5.
     _preset('Cricut Maker (CutCutGo)', 'gcode', width=330, invert_y=True,
             serial=GRBL, gcode_start='T0\n$H\n', z_up=0.0, z_down=-8.5),
-    _maker3('Cricut Maker 3 paper (CutCutGo)', 1, -8.5, blade=0.25),
-    _maker3('Cricut Maker 3 pen (CutCutGo)', 0, -6.0),
-    _maker3('Cricut Maker 3 vinyl (CutCutGo)', 1, -9.0, blade=0.25),
+    _maker3('paper', 1, -8.5),
+    _maker3('pen', 0, -6.0),
+    _maker3('vinyl', 1, -9.0),
     _preset('GCC Bobcat 60', width=600),
     _preset('Graphtec 8000-130', width=1300, length=7000),
     _preset('Graphtec CE5000-60', width=600),
@@ -156,3 +168,9 @@ def get(name):
         return PRESETS[name]
     except KeyError:
         raise ValueError("Unknown device preset %r" % name)
+
+
+def uses(model):
+    """ The presets for the same machine as model, itself included """
+    machine = PRESETS[model]['machine'] if model in PRESETS else None
+    return [m for m, d in PRESETS.items() if d['machine'] == machine]

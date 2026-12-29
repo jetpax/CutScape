@@ -238,8 +238,7 @@ def run(session, problems):
         return True
     win.connect('key-press-event', on_key)
     win.connect('delete-event', lambda *_args: Gtk.main_quit())
-    win.show_all()
-    win.present()
+    notify.to_front(win)
     Gtk.main()
     win.destroy()
     while Gtk.events_pending():

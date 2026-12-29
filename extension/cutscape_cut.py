@@ -19,8 +19,8 @@ import inkex  # noqa: E402
 warnings.simplefilter('ignore')
 
 from cutscape import (  # noqa: E402
-    align, align_window, cutter, devices, document, job, marks, notify,
-    preview, transports)
+    add_window, align, align_window, cut_window, cutter, devices, document,
+    job, marks, notify, preview, protocols, transports)
 from cutscape.i18n import _  # noqa: E402
 
 CONNECTION = dict(transport=cutter.ADDED, printer='', device='/dev/usb/lp0',
@@ -28,7 +28,7 @@ CONNECTION = dict(transport=cutter.ADDED, printer='', device='/dev/usb/lp0',
                   file='~/cutscape.plt')
 
 #: Extensions > CutScape > Add Cutter
-ADD = dict(model=devices.CUSTOM, address='')
+ADD = dict(model='', address='')
 
 #: mm; also checks the scale
 TEST_SQUARE = 50.0
@@ -87,6 +87,11 @@ class CutScape(inkex.EffectExtension):
         if o.action == 'marks':
             self.add_marks()
             return
+        if o.action == 'add' and not (o.model or o.address):
+            Gtk = notify.gtk()
+            if Gtk:
+                add_window.run(Gtk)
+                return
         if o.action in ('add', 'remove'):
             if o.action == 'add':
                 text, ready = cutter.add(o.model, o.address)
@@ -95,17 +100,14 @@ class CutScape(inkex.EffectExtension):
             self.say(text, notify.INFO if ready else notify.WARNING)
             return
         cutter.use(o, sending=o.action != 'preview')
-        settings = job.Settings(**{k: getattr(o, k) for k in job.DEFAULTS})
+        settings = self.settings()
         if o.action == 'align':
             self.cut_on_sheet(settings)
             return
         if o.action == 'calibrate':
             self.calibrate_laser(settings)
             return
-        if o.action == 'test':
-            plan = self.test_plan(settings)
-        else:
-            plan = self.plan(settings)
+        plan = self.job(settings)
         problems = plan.problems()
         if o.action == 'preview':
             preview.draw(self.svg, plan)
@@ -115,7 +117,13 @@ class CutScape(inkex.EffectExtension):
         if problems:
             raise ValueError('\n'.join(problems))
         data = job.encode(plan, settings)
-        where = self.send(data, ack=plan.device['protocol'] == 'gcode')
+        gcode = plan.device['protocol'] == 'gcode'
+        if gcode and o.transport == 'serial':
+            Gtk = notify.gtk()
+            if Gtk:
+                self.cut_in_window(Gtk, plan, settings.preset, data)
+                return
+        where = self.send(data, ack=gcode)
         if o.action == 'test':
             self.say(_("Sent a {size:.0f} mm test square to {where}. Measure "
                        "it: if it isn't {size:.0f} mm, the cutter's steps "
@@ -127,6 +135,44 @@ class CutScape(inkex.EffectExtension):
                    "cuts ({size} bytes) to {where}.").format(
             width=x1 - x0, height=y1 - y0, metres=plan.cut_length / 1000,
             size=len(data), where=where))
+
+    def settings(self, **changes):
+        values = {k: getattr(self.options, k) for k in job.DEFAULTS}
+        return job.Settings(**dict(values, **changes))
+
+    def job(self, settings):
+        if self.options.action == 'test':
+            return self.test_plan(settings)
+        return self.plan(settings)
+
+    def cut_in_window(self, Gtk, plan, preset, data):
+        """ Cut with a G-code controller, which says when it's done, in a
+        window that can stop it
+        """
+        x0, y0, x1, y1 = plan.bbox
+        after = ''
+        if self.options.action == 'test':
+            after = _("Measure it: if it isn't {size:.0f} mm, the cutter's "
+                      "steps per mm are wrong.").format(size=TEST_SQUARE)
+
+        def send(model, depth, stopped):
+            #: Again, as another use has another tool and blade offset
+            settings = self.settings(preset=model)
+            plan = self.job(settings)
+            problems = plan.problems()
+            if problems:
+                raise ValueError('\n'.join(problems))
+            options = plan.device['options']
+            if depth:
+                options['z_down'] = -depth
+            cut_window.remember(model, depth)
+            self.send(job.encode(plan, settings), ack=True, stopped=stopped,
+                      home=options.get('gcode_start', ''))
+        cut_window.run(
+            Gtk, _("{width:.0f} × {height:.0f} mm").format(
+                width=x1 - x0, height=y1 - y0), preset,
+            protocols.gcode_seconds(data.decode('ascii')) +
+            transports.WAKE_DELAY, send, after)
 
     def send(self, data, **options):
         o = self.options

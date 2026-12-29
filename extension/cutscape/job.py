@@ -59,6 +59,10 @@ class Settings(object):
             raise TypeError("Unknown settings: %s" % ', '.join(sorted(unknown)))
         for k, v in DEFAULTS.items():
             setattr(self, k, kwargs.get(k, v))
+        #: 0 is the cutter's own setting, which some presets know
+        for k, v in devices.PRESETS.get(self.preset, {}).get(
+                'cut', {}).items():
+            setattr(self, k, getattr(self, k) or v)
 
     def device(self):
         """ The effective device: the preset, or the custom fields """

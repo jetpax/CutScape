@@ -34,6 +34,10 @@ class TransportError(Exception):
     pass
 
 
+class Stopped(TransportError):
+    """ The user stopped the job """
+
+
 def to_file(data, path):
     path = os.path.expanduser(path)
     if not path:
@@ -142,13 +146,14 @@ def _to_win32_printer(data, queue):
 
 
 def to_serial(data, port, baud=9600, flow='xonxoff', ack=False,
-              timeout=STALL_TIMEOUT):
+              timeout=STALL_TIMEOUT, stopped=lambda: False, home=''):
     """ Write to a serial port and wait for it to drain. Flow control is
     done by the driver: 'xonxoff', 'rtscts', 'dsrdtr' or 'none'.
 
     With ack, data is sent a line at a time, waiting for the controller's
     "ok" after each (G-code controllers such as GRBL); based on the idea in
-    inkcut/inkcut#388 by karliss.
+    inkcut/inkcut#388 by karliss. Once stopped() is true the machine is
+    halted, its tool lifted with home, and Stopped raised.
     """
     import serial
     if not port:
@@ -161,7 +166,7 @@ def to_serial(data, port, baud=9600, flow='xonxoff', ack=False,
                            rtscts=flow == 'rtscts',
                            dsrdtr=flow == 'dsrdtr') as s:
             if ack:
-                _send_acked(s, data, timeout)
+                _send_acked(s, data, timeout, stopped, home)
             else:
                 _write_serial(s, data, timeout)
             _drain_serial(s, timeout)
@@ -238,7 +243,10 @@ def _stalled(where, seconds):
 WAKE_DELAY = 2.0
 
 #: s between asking a controller for its status while it's busy
-POLL = 0.5
+POLL = 0.25
+
+#: s a machine may take to come to a halt
+HALT = 5.0
 
 
 def _reports_status(s):
@@ -258,20 +266,22 @@ def _reports_status(s):
     return found
 
 
-def _await_ok(s, line, timeout, polls):
+def _await_ok(s, line, timeout, polls, stopped=lambda: False):
     """ Wait for the "ok" to line. A controller that holds many moves (GRBL
     takes up to 128) answers late when it's full, and M2 or a dwell only
     after all of them. So where it reports its status, timeout is how long
     it may stay silent or still, not how long the moves may take.
     """
-    s.timeout = POLL if polls else timeout
+    s.timeout = min(POLL, timeout)
     since, last, buf = time.monotonic(), None, b''
     while True:
+        if stopped():
+            raise Stopped()
         got = s.readline()
         buf += got
         if not buf.endswith(b'\n'):
             #: Nothing yet, or half a line
-            if time.monotonic() - since > timeout or not (polls or got):
+            if time.monotonic() - since > timeout:
                 raise TransportError(
                     _("No reply to {command} within {seconds} s").format(
                         command=line, seconds=timeout))
@@ -292,7 +302,34 @@ def _await_ok(s, line, timeout, polls):
                 last, since = status, time.monotonic()
 
 
-def _send_acked(s, data, timeout):
+def _halt(s, timeout, home):
+    """ Bring GRBL to a halt, drop the moves it holds and lift the tool
+    with home, G-code that does that from anywhere. Resetting it while it
+    moves would lose its position, so it's held first. Returns whether the
+    tool is up.
+    """
+    s.timeout = POLL
+    s.write(b'!')
+    since = time.monotonic()
+    while time.monotonic() - since < HALT:
+        s.write(b'?')
+        if s.readline().lower().startswith((b'<hold:0', b'<idle', b'<alarm')):
+            break
+    s.write(b'\x18')
+    time.sleep(WAKE_DELAY)
+    s.reset_input_buffer()
+    if not home:
+        return False
+    try:
+        for line in home.splitlines():
+            s.write(line.encode('ascii') + b'\n')
+            _await_ok(s, line, timeout, True)
+    except TransportError:
+        return False
+    return True
+
+
+def _send_acked(s, data, timeout, stopped=lambda: False, home=''):
     #: Wake it, let it boot, then drop its welcome message and the replies
     #: to the blank lines
     s.write(b'\r\n\r\n')
@@ -304,7 +341,17 @@ def _send_acked(s, data, timeout):
         if not line:
             continue
         s.write(line.encode('ascii') + b'\n')
-        _await_ok(s, line, timeout, polls)
+        try:
+            _await_ok(s, line, timeout, polls, stopped)
+        except Stopped:
+            if not polls:
+                raise Stopped(_("CutScape stopped sending. The machine may "
+                                "still finish the moves it has."))
+            if _halt(s, timeout, home):
+                raise Stopped(_("The machine has stopped and its tool is "
+                                "up."))
+            raise Stopped(_("The machine has stopped, but its tool may still "
+                            "be down. Raise it before you move anything."))
 
 
 def to_device(data, path, timeout=STALL_TIMEOUT):
@@ -516,7 +563,9 @@ def send(data, transport, **options):
                          options.get('baud', 9600),
                          options.get('flow', 'xonxoff'),
                          options.get('ack', False),
-                         options.get('timeout', STALL_TIMEOUT))
+                         options.get('timeout', STALL_TIMEOUT),
+                         options.get('stopped', lambda: False),
+                         options.get('home', ''))
     if transport == 'device':
         return to_device(data, options.get('device', ''),
                          options.get('timeout', STALL_TIMEOUT))
