@@ -20,10 +20,10 @@ interface est en français quand Inkscape l’est.
 
 ![The toolpath preview on the canvas: cuts in red, blade-up moves dashed in blue, the cutter's origin as a blue dot](docs/images/cutscape-preview.png)
 
-> **Status: prototype (0.6).** Written for Inkscape 1.4 and 1.5. So far it has
-> been run in Inkscape 1.4 on macOS, with output checked against files, but
-> not yet on a real cutter. The HPGL it sends matches what Inkcut sent to a
-> Secabo C IV. Please open an issue with what works on your cutter, or what
+> **Status: prototype (0.7).** Written for Inkscape 1.4 and 1.5. So far it has
+> been run in Inkscape 1.4 on macOS, and has cut vinyl on a Cricut Maker 3
+> with CutCutGo. The HPGL it sends matches what Inkcut sent to a Secabo C IV.
+> Please open an issue with what works on your cutter, or what
 > doesn't.
 
 ## Install
@@ -90,7 +90,8 @@ A G-code machine on a serial port says when it's done, so CutScape first shows
 the size and about how long it takes, and cuts when you click **Cut**. While it
 cuts you can see the time left, and **Stop** halts the machine and lifts the
 tool. You can go on drawing in Inkscape meanwhile. If the machine can't report its status, **Stop** only ends the sending.
-Stop hasn't been tried on a real machine yet, so keep its power switch in reach.
+Stop has been tried on a Cricut Maker 3 only, so keep
+the power switch in reach.
 
 <img src="docs/images/cutscape-cut-window.png" width="420" alt="The window before a cut: its size and time, what the cutter is set up for, and the depth">
 

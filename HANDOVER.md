@@ -159,9 +159,11 @@ inkex path ops is the main porting cost.
   [v0.6.1](https://github.com/jetpax/CutScape/releases/tag/v0.6.1) (development boards left out of Add
   Cutter, GTK's start-up messages kept off stderr),
   [v0.6.2](https://github.com/jetpax/CutScape/releases/tag/v0.6.2) (pyserial bundled, Flatpak advice, serial
-  fixes in Add Cutter) and
+  fixes in Add Cutter),
   [v0.6.3](https://github.com/jetpax/CutScape/releases/tag/v0.6.3) (presets for Cricut machines running
-  FreeExpression or CutCutGo).
+  FreeExpression or CutCutGo) and
+  [v0.7.0](https://github.com/jetpax/CutScape/releases/tag/v0.7.0) (Cricut Maker 3, Add Cutter in one
+  window, the cutting window with Stop, windows apart from Inkscape).
   The Extensions > CutScape
   submenu has five entries, each an .inx running `cutscape_cut.py`: Cut…
   passes its "Apply will" choice as `--action` (preview, send, test
@@ -352,7 +354,8 @@ inkex path ops is the main porting cost.
   at what was skipped.
 - **Cut's window** is for G-code on a serial port. Stop on GRBL is `!`, wait for `Hold:0`,
   Ctrl-X, then the preset's `gcode_start`, which lifts the tools; a reset while moving would
-  lose the position. Tried on a stand-in only, never on a machine. The time is an estimate from
+  lose the position. Tried on the Maker 3 (12-28) with the blade down in vinyl: still 0.4 s
+  after the press, blade up 6 s after it, no alarm, position kept. The time is an estimate from
   the G-code (46 s for a job that took 51).
 - **Presets** may have `cut` (speed, blade offset for Cut's 0), `machine` and `use` (one machine
   set up for several uses, which the window switches between) and `depth_max`.

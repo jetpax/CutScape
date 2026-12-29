@@ -25,6 +25,7 @@ def main():
                 path = os.path.join(dirpath, f)
                 z.write(path, os.path.join(
                     'cutscape', os.path.relpath(path, SRC)))
+        z.write(os.path.join(ROOT, 'LICENSE'), 'cutscape/LICENSE')
     print(out)
 
 
