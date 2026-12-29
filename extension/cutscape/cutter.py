@@ -113,11 +113,21 @@ def save(cutter):
     os.replace(tmp, path)
 
 
+def _names_nothing(o):
+    """ Whether Cut's Connection tab says what kind, but not which one """
+    return (o.transport == 'printer' and not o.printer or
+            o.transport == 'serial' and not o.port)
+
+
 def use(o, sending):
     """ Fill in "The cutter you added" in Cut's options o """
     if ADDED not in (o.preset, o.transport):
         return
     added = load()
+    if added and o.preset == ADDED and _names_nothing(o):
+        #: Inkscape remembers the tab for good, and up to 0.2.0 it started at
+        #: a printer queue
+        o.transport = ADDED
     if o.preset == ADDED:
         #: Without one, preview with the custom settings
         o.preset = added['model'] if added else devices.CUSTOM

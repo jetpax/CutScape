@@ -442,7 +442,7 @@ MENU = {
     'extension/cutscape_add.inx': ('add', set()),
     'extension/cutscape_remove.inx': ('remove', set()),
     'extension/cutscape_clear.inx': ('clear', set()),
-    'extension/cutscape_marks.inx': ('marks', set()),
+    'extension/cutscape_marks.inx': ('marks', {'distance'}),
 }
 
 
@@ -466,7 +466,7 @@ def test_menu_entries(inx):
         'cutscape_cut', 'extension/cutscape_cut.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert visible <= set(mod.CONNECTION) | set(mod.ADD)
+    assert visible <= set(mod.CONNECTION) | set(mod.ADD) | set(mod.MARKS)
 
 
 def test_cut_actions_match():

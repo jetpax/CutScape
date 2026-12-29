@@ -230,7 +230,8 @@ machines.
    Trace Bitmap** for a picture, and select only that line.
 2. Use **Extensions → CutScape → Add Crop Marks**. The line moves to a hidden
    layer, *CutScape cut lines*, so it won't print. Four numbered marks appear
-   on a locked layer around the design.
+   on a locked layer around the design, 5 mm from it unless you choose another
+   distance. The marks are 10 mm across, and need room on the paper too.
 3. Print at 100%, with no "fit to page".
 4. Put the sheet in the cutter. On the cutter's panel, set its origin just outside
    the marks, at the corner where the cutter starts, so the head can reach all

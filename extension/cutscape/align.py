@@ -242,14 +242,24 @@ class Session(object):
 
     def on_mark(self):
         """ What's being aimed is on the next mark. Head to the one after,
-        as close as the marks so far can tell.
+        as close as the marks so far can tell. Returns how many mm past the
+        origin that one seems to be, where the head can't follow, or 0.
         """
         dx, dy = self.laser or (0.0, 0.0)
-        self.found.append((self.head.x + dx, self.head.y + dy))
-        if not self.done:
-            n = self.index
-            x, y = Fit(self.expected[:n], self.found)(*self.expected[n])
-            self.head.move(x - dx, y - dy)
+        spot = self.head.x + dx, self.head.y + dy
+        if spot in self.found:
+            raise ValueError(_(
+                "The head is still where you found crop mark {found}. Move it "
+                "onto crop mark {number} first.").format(
+                    found=self.numbers[self.found.index(spot)],
+                    number=self.number))
+        self.found.append(spot)
+        if self.done:
+            return 0.0
+        n = self.index
+        x, y = Fit(self.expected[:n], self.found)(*self.expected[n])
+        self.head.move(x - dx, y - dy)
+        return max(0.0, dx - x, dy - y)
 
     def back(self):
         """ Go back to the last mark, to aim at it again """

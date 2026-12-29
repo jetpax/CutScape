@@ -3,6 +3,7 @@
   <name>Add Crop Marks</name>
   <id>io.github.jetpax.cutscape.marks</id>
   <param name="entry" type="string" gui-hidden="true">marks</param>
+  <param name="distance" type="float" min="0" max="100" precision="1" gui-text="Distance from the design (mm):" gui-description="From the edge of the design to the nearest line of each mark. The marks themselves are 10 mm across.">5.0</param>
   <effect needs-live-preview="false">
     <object-type>all</object-type>
     <icon>cutscape_cut.svg</icon>

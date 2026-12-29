@@ -80,6 +80,51 @@ def test_base_follows_the_preset():
                       HEIGHT)(10, 190) == (-10, -10)
 
 
+@pytest.mark.parametrize('invert_y', [False, True])
+@pytest.mark.parametrize('invert_x', [False, True])
+@pytest.mark.parametrize('swap', [False, True])
+def test_every_axis_setting_lines_up(swap, invert_x, invert_y):
+    """ A sheet lying as the settings say, in reach of the origin """
+    s, sent = make(swap_xy=swap, invert_x=invert_x, invert_y=invert_y)
+    dx = 15 - min(x for x, y in s.expected)
+    dy = 15 - min(y for x, y in s.expected)
+    for n, (x, y) in enumerate(s.expected):
+        if n:
+            #: There by itself, not stopped at the origin on the way
+            assert (s.head.x, s.head.y) == pytest.approx((x + dx, y + dy))
+        else:
+            s.head.move(x + dx, y + dy)
+        assert not s.on_mark()
+    x, y = s.to_base(80, 100)
+    assert s.to_head()(80, 100) == pytest.approx((x + dx, y + dy))
+
+
+@pytest.mark.parametrize('axes, past', [
+    (dict(swap_xy=True, invert_x=True), 165),
+    (dict(swap_xy=True, invert_y=True), 125)])
+def test_says_when_the_next_mark_is_past_the_origin(axes, past):
+    """ Aiming at another mark than the one asked for, or a sheet lying
+    another way than the settings say, sends the head past the origin """
+    s, sent = make(**axes)
+    s.expected = [s.to_base(*m) for m in MARKS]
+    s.numbers = [1, 2, 3, 4]
+    s.head.move(15, 15)
+    gone = [s.on_mark()]
+    gone.append(s.on_mark())
+    assert pytest.approx(past, abs=1) in gone
+
+
+def test_the_same_spot_is_not_two_marks():
+    """ Four marks in one place left "Nothing to cut" """
+    s, sent = make()
+    s.head.move(20, 20)
+    s.on_mark()
+    s.head.move(20, 20)
+    with pytest.raises(ValueError, match='mark 1.* mark 2'):
+        s.on_mark()
+    assert s.index == 1
+
+
 # -----------------------------------------------------------------------------
 # The head
 # -----------------------------------------------------------------------------

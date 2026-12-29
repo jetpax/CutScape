@@ -6,12 +6,13 @@ shapes.
 import os
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 import pytest
 
 inkex = pytest.importorskip('inkex')
 
-from cutscape import document  # noqa: E402
+from cutscape import document, marks  # noqa: E402
 
 SAMPLE = 'tests/data/cutscape/sample.svg'
 
@@ -215,6 +216,27 @@ def test_add_crop_marks(tmp_path, monkeypatch):
         for el, t in document.iter_shapes(
                 root, document._parent_transform(root)):
             assert el.getparent().get('id') != document.MARKS_ID
+
+
+@pytest.mark.parametrize('distance', [1.0, 5.0, 12.5])
+def test_crop_marks_at_a_distance(tmp_path, monkeypatch, distance):
+    """ From the design to the nearest line of each mark, as printed """
+    monkeypatch.setenv('CUTSCAPE_STDERR', '1')
+    ext, out = run(tmp_path, '--entry=marks', '--id=star',
+                   '--distance=%g' % distance)
+    svg = inkex.load_svg(str(out)).getroot()
+    x0, y0, x1, y1 = document.extent(
+        svg, document.cut_lines(svg) + document.selected_roots(svg))
+    half = marks.SIZE / 2
+    (left, bottom), _, (right, top), _ = document.crop_marks(svg)
+    assert (x0 - left - half, bottom - half - y1, right - half - x1,
+            y0 - top - half) == pytest.approx((distance,) * 4)
+
+
+def test_crop_marks_start_at_the_dialogs_distance():
+    root = ET.parse('extension/cutscape_marks.inx').getroot()
+    param = [p for p in root.iter() if p.get('name') == 'distance'][0]
+    assert float(param.text) == marks.DISTANCE
 
 
 def test_crop_marks_need_something_to_cut(tmp_path, monkeypatch):

@@ -14,8 +14,8 @@ from .i18n import _
 SIZE = 10.0
 LINE = 0.25
 NUMBER = 3.0
-#: From the design to the centre of each mark
-GAP = 5.0 + SIZE / 2
+#: From the design to each mark, unless you choose another
+DISTANCE = 5.0
 #: Printers don't reach the edge of the paper
 PRINTER_MARGIN = 5.0
 
@@ -63,10 +63,10 @@ def _draw(svg, centres):
         layer.append(text)
 
 
-def add(svg, ids=None):
+def add(svg, ids=None, distance=DISTANCE):
     """ Make the selection, if there is one, cut lines, and put crop marks
-    around them and the rest of the drawing. Returns whether the marks all
-    fit on the page where a printer can reach them.
+    distance mm from them and the rest of the drawing. Returns whether the
+    marks all fit on the page where a printer can reach them.
     """
     if ids:
         for el in selected_roots(svg, ids):
@@ -74,7 +74,8 @@ def add(svg, ids=None):
             el.transform = el.getparent().composed_transform() @ el.transform
             _cut_lines_layer(svg).append(el)
     x0, y0, x1, y1 = extent(svg, cut_lines(svg) + selected_roots(svg))
-    x0, y0, x1, y1 = x0 - GAP, y0 - GAP, x1 + GAP, y1 + GAP
+    gap = max(0.0, distance) + SIZE / 2
+    x0, y0, x1, y1 = x0 - gap, y0 - gap, x1 + gap, y1 + gap
     _draw(svg, ((x0, y1), (x1, y1), (x1, y0), (x0, y0)))
     width, height = page_size(svg)
     edge = PRINTER_MARGIN + SIZE / 2

@@ -161,9 +161,11 @@ inkex path ops is the main porting cost.
   [v0.6.2](https://github.com/jetpax/CutScape/releases/tag/v0.6.2) (pyserial bundled, Flatpak advice, serial
   fixes in Add Cutter),
   [v0.6.3](https://github.com/jetpax/CutScape/releases/tag/v0.6.3) (presets for Cricut machines running
-  FreeExpression or CutCutGo) and
+  FreeExpression or CutCutGo),
   [v0.7.0](https://github.com/jetpax/CutScape/releases/tag/v0.7.0) (Cricut Maker 3, Add Cutter in one
-  window, the cutting window with Stop, windows apart from Inkscape).
+  window, the cutting window with Stop, windows apart from Inkscape) and
+  [v0.7.1](https://github.com/jetpax/CutScape/releases/tag/v0.7.1) (remembered printer queue, crop mark
+  distance, a warning when lining up runs past the origin).
   The Extensions > CutScape
   submenu has five entries, each an .inx running `cutscape_cut.py`: Cut…
   passes its "Apply will" choice as `--action` (preview, send, test
@@ -226,11 +228,23 @@ inkex path ops is the main porting cost.
 - **Long G-code jobs:** GRBL answers `M2` only when every move it holds is done (128 on
   CutCutGo), so a fixed 30 s wait failed on any job with a longer tail. `_send_acked`
   now asks GRBL for its status and gives up only when it's silent or still that long.
-- **Curves cut as straight lines (open):** the user saw it on that vinyl job. At the
-  default tolerance (0.05) a 40 mm circle is lines of up to 2 mm, and where they meet
-  at more than `blade_cutoff` (5°) `blade_offset` adds a 0.02 mm swivel arc, sideways
-  to the cut. By calculation, GRBL brakes from 10 to 2 mm/s or less at each. Tolerance
-  0.01 with cutoff 20 looks better on paper; not cut yet.
+- **Curves cut as straight lines:** the user saw it on that vinyl job. At the default
+  tolerance (0.05) a 40 mm circle is lines of up to 2 mm, and where they meet at more
+  than `blade_cutoff` (5°) `blade_offset` adds a 0.02 mm swivel arc. By calculation,
+  GRBL brakes at each. Cutoff 20, and cutoff 20 with tolerance 0.01, look better on
+  paper, but on 20 mm circles in vinyl (12-28) the user found the defaults smoothest,
+  and smooth enough, so they stay. If it comes up again: a slower cut, measuring the
+  blade offset (0.25 is assumed), and the firmware's steps of about 0.1 mm.
+- **A remembered printer queue:** Inkscape saves every option of Cut for good. Up to
+  0.2.0 "Send through" started at the printer queue, so anyone who used those got "No
+  printer queue set" with "The cutter you added" on the Device tab (the user, 12-28).
+  `cutter.use` now takes the added cutter when Connection names no queue or port.
+- **Lining up with inverted axes** (issue 1, 12-28): the maths holds for all eight axis
+  settings, simulated and now tested. But the head stopped at the origin without a word
+  when the next mark lay past it, from aiming at another mark than the one asked for or
+  a sheet lying another way than the settings say. All marks then ended up in one place,
+  and Cut said "Nothing to cut". The window now says so, and refuses one spot for two
+  marks. Whether that is what the reporter saw isn't known.
 - **Serial on Linux:** a Silver Bullet owner on Linux couldn't get CutScape to
   recognise the port, though their own software could use it. Their first report's
   paths suggest Flathub's Inkscape, not yet confirmed. As of 1.4.4 on GNOME 50 it

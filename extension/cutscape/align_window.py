@@ -2,6 +2,8 @@
 The window for lining up with a printed sheet: arrows that move the head,
 and a button for each step. The work is in align.Session; this shows it.
 """
+import math
+
 from . import align, cutter, marks, notify, transports
 from .i18n import _
 
@@ -153,7 +155,18 @@ class Window(object):
             self.cutting = True
             self.close()
         else:
-            self._do(s.on_mark)
+            past = self._do(s.on_mark)
+            #: Otherwise it just stands at 0, and the cut would go wrong
+            if past:
+                aimed = s.numbers[s.index - 1]
+                self.notice.set_text(_(
+                    "Crop mark {number} seems to be {distance:.0f} mm past "
+                    "the cutter's origin, where the head can't go. Click Back "
+                    "and check that you aimed at crop mark {aimed} "
+                    "({corner}), and that the cutter's axis settings match "
+                    "how the sheet lies.").format(
+                        number=s.number, distance=math.ceil(past),
+                        aimed=aimed, corner=marks.corners()[aimed - 1]))
 
     def refresh(self):
         s = self.session

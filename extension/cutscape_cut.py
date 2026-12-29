@@ -30,6 +30,9 @@ CONNECTION = dict(transport=cutter.ADDED, printer='', device='/dev/usb/lp0',
 #: Extensions > CutScape > Add Cutter
 ADD = dict(model='', address='')
 
+#: Extensions > CutScape > Add Crop Marks
+MARKS = dict(distance=marks.DISTANCE)
+
 #: mm; also checks the scale
 TEST_SQUARE = 50.0
 
@@ -62,6 +65,8 @@ class CutScape(inkex.EffectExtension):
             pars.add_argument('--' + name, type=kind, default=default)
         for name, default in list(CONNECTION.items()) + list(ADD.items()):
             pars.add_argument('--' + name, default=default)
+        for name, default in MARKS.items():
+            pars.add_argument('--' + name, type=float, default=default)
 
     def parse_arguments(self, args):
         self.args = args
@@ -192,13 +197,15 @@ class CutScape(inkex.EffectExtension):
             baud=o.baud, flow=o.flow, file=o.file, **options)
 
     def add_marks(self):
-        fits = marks.add(self.svg, list(self.options.ids or []) or None)
+        fits = marks.add(self.svg, list(self.options.ids or []) or None,
+                         self.options.distance)
         lines = [_("Added four crop marks, and moved the lines to cut to a "
                    "hidden layer so they don't print.")]
         if not fits:
             lines.append(_("The marks don't all fit on the page, leaving room "
-                           "for the printer's margin. Make the page bigger or "
-                           "the design smaller, and add them again."))
+                           "for the printer's margin. Put them closer to the "
+                           "design, or make the page bigger or the design "
+                           "smaller, and add them again."))
         lines.append(_("Next, print it at 100%, with no \"fit to page\". Put "
                        "the sheet in the cutter and set the cutter's origin "
                        "just outside the marks, at the corner where the cutter "

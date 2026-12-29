@@ -505,6 +505,29 @@ def test_cut_uses_the_cutter(world):
                                                  '/dev/cutter')
 
 
+@pytest.mark.parametrize('left', [
+    dict(transport='printer'), dict(transport='serial', baud='9600')])
+def test_a_connection_without_a_name_is_the_cutters(cutter_config, left):
+    """ Inkscape goes on sending the printer queue 0.2.0 started at, while
+    Device says "The cutter you added" """
+    added = dict(model=SECABO, transport='serial', port='usb:04d8:000a',
+                 baud='115200', flow='none')
+    cutter.save(added)
+    o = options(**left)
+    cutter.use(o, sending=True)
+    assert (o.preset, o.transport, o.port, o.baud) == (
+        SECABO, 'serial', 'usb:04d8:000a', '115200')
+    #: With another cutter chosen, an empty queue still lists what there is
+    o = options(preset=SECABO, transport='printer')
+    cutter.use(o, sending=True)
+    assert o.transport == 'printer'
+    #: And so it does with none added
+    cutter.remove()
+    o = options(transport='printer')
+    cutter.use(o, sending=True)
+    assert o.transport == 'printer'
+
+
 def test_remove_takes_its_queue(world):
     world['usb'] = [URI]
     add(world)

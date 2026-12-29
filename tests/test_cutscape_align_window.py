@@ -81,6 +81,19 @@ def test_arrow_at_the_origin_says_why(ui):
     assert window.notice.get_text() == ''
 
 
+def test_a_mark_past_the_origin_is_explained(ui):
+    window, session, sent, closed = ui()
+    #: As if mark 3 were the one asked for
+    session.expected = session.expected[2:] + session.expected[:2]
+    session.numbers = session.numbers[2:] + session.numbers[:2]
+    session.head.move(20, 20)
+    window.go.clicked()
+    assert 'Crop mark 4 seems to be 120 mm past' in window.notice.get_text()
+    assert 'mark 3 (top right)' in window.notice.get_text()
+    window.back.clicked()
+    assert window.notice.get_text() == ''
+
+
 def test_a_failed_move_is_shown(ui):
     window, session, sent, closed = ui()
 

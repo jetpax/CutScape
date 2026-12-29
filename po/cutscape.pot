@@ -32,7 +32,7 @@ msgstr ""
 
 #: extension/cutscape_cut.inx
 #: extension/cutscape_cut.inx
-#: extension/cutscape/align_window.py:210
+#: extension/cutscape/align_window.py:223
 #: extension/cutscape/cut_window.py:232
 #: extension/cutscape/cut_window.py:88
 msgid "Cut"
@@ -385,55 +385,63 @@ msgstr ""
 msgid "Preview or cut the selection on a vinyl cutter or plotter"
 msgstr ""
 
-#: extension/cutscape_cut.py:196
+#: extension/cutscape_cut.py:202
 msgid "Added four crop marks, and moved the lines to cut to a hidden layer so they don't print."
 msgstr ""
 
-#: extension/cutscape_cut.py:202
+#: extension/cutscape_cut.py:209
 msgid "Next, print it at 100%, with no \"fit to page\". Put the sheet in the cutter and set the cutter's origin just outside the marks, at the corner where the cutter starts, so the head can reach all four. Then open Extensions > CutScape > Cut, choose Line up with printed crop marks and cut, and click Apply."
 msgstr ""
 
-#: extension/cutscape_cut.py:199
-msgid "The marks don't all fit on the page, leaving room for the printer's margin. Make the page bigger or the design smaller, and add them again."
+#: extension/cutscape_cut.py:205
+msgid "The marks don't all fit on the page, leaving room for the printer's margin. Put them closer to the design, or make the page bigger or the design smaller, and add them again."
 msgstr ""
 
-#: extension/cutscape_cut.py:145
+#: extension/cutscape_cut.py:150
 #, python-brace-format
 msgid "Sent {width:.0f} × {height:.0f} mm, {metres:.2f} m of cuts ({size} bytes) to {where}."
 msgstr ""
 
-#: extension/cutscape_cut.py:166
+#: extension/cutscape_cut.py:171
 #, python-brace-format
 msgid "Measure it: if it isn't {size:.0f} mm, the cutter's steps per mm are wrong."
 msgstr ""
 
-#: extension/cutscape_cut.py:183
+#: extension/cutscape_cut.py:188
 #, python-brace-format
 msgid "{width:.0f} × {height:.0f} mm"
 msgstr ""
 
-#: extension/cutscape_cut.py:232
+#: extension/cutscape_cut.py:239
 #, python-brace-format
 msgid "Sent {metres:.2f} m of cuts, lined up with the printed sheet, to {where}."
 msgstr ""
 
-#: extension/cutscape_cut.py:249
+#: extension/cutscape_cut.py:256
 #, python-brace-format
 msgid "Laser calibrated. It points {x:+.2f} mm along X and {y:+.2f} mm along Y from the blade, and CutScape will remember that."
 msgstr ""
 
-#: extension/cutscape_cut.py:139
+#: extension/cutscape_cut.py:144
 #, python-brace-format
 msgid "Sent a {size:.0f} mm test square to {where}. Measure it: if it isn't {size:.0f} mm, the cutter's steps per mm are wrong."
 msgstr ""
 
-#: extension/cutscape_cut.py:87
+#: extension/cutscape_cut.py:92
 #, python-brace-format
 msgid "Something went wrong inside CutScape. Please report it at {url} with this:"
 msgstr ""
 
 #: extension/cutscape_marks.inx
 msgid "Add Crop Marks"
+msgstr ""
+
+#: extension/cutscape_marks.inx
+msgid "Distance from the design (mm):"
+msgstr ""
+
+#: extension/cutscape_marks.inx
+msgid "From the edge of the design to the nearest line of each mark. The marks themselves are 10 mm across."
 msgstr ""
 
 #: extension/cutscape_marks.inx
@@ -481,7 +489,7 @@ msgid "Add"
 msgstr ""
 
 #: extension/cutscape/add_window.py:82
-#: extension/cutscape/align_window.py:95
+#: extension/cutscape/align_window.py:97
 #: extension/cutscape/cut_window.py:91
 msgid "Cancel"
 msgstr ""
@@ -532,15 +540,15 @@ msgstr ""
 msgid "The crop marks are in a line, so they don't show how the sheet lies."
 msgstr ""
 
-#: extension/cutscape/align.py:275
+#: extension/cutscape/align.py:285
 msgid "The sheet is stretched more than expected. Was it printed at 100%, with no \"fit to page\"?"
 msgstr ""
 
-#: extension/cutscape/align.py:278
+#: extension/cutscape/align.py:288
 msgid "The marks don't agree with each other. Go back and check you aimed at each one, in the right order."
 msgstr ""
 
-#: extension/cutscape/align.py:299
+#: extension/cutscape/align.py:309
 msgid "Move the laser onto the cross first: the head hasn't moved since cutting it."
 msgstr ""
 
@@ -549,85 +557,95 @@ msgstr ""
 msgid "Move the head at least {size:.0f} mm from the origin first."
 msgstr ""
 
-#: extension/cutscape/align_window.py:17
+#: extension/cutscape/align.py:251
+#, python-brace-format
+msgid "The head is still where you found crop mark {found}. Move it onto crop mark {number} first."
+msgstr ""
+
+#: extension/cutscape/align_window.py:19
 msgid "If you can't see the dot, switch the laser on at the cutter: usually a Laser button on its panel."
 msgstr ""
 
-#: extension/cutscape/align_window.py:89
+#: extension/cutscape/align_window.py:91
 msgid "If the head doesn't go the way the arrow points"
 msgstr ""
 
-#: extension/cutscape/align_window.py:222
+#: extension/cutscape/align_window.py:235
 msgid "Lining up needs CutScape's window, and GTK isn't available here."
 msgstr ""
 
-#: extension/cutscape/align_window.py:226
+#: extension/cutscape/align_window.py:239
 msgid "Line up with the printed sheet"
 msgstr ""
 
-#: extension/cutscape/align_window.py:80
+#: extension/cutscape/align_window.py:82
 msgid "Back"
 msgstr ""
 
-#: extension/cutscape/align_window.py:83
+#: extension/cutscape/align_window.py:85
 msgid "Calibrate laser…"
 msgstr ""
 
-#: extension/cutscape/align_window.py:87
+#: extension/cutscape/align_window.py:89
 msgid "Turn arrows"
 msgstr ""
 
-#: extension/cutscape/align_window.py:122
+#: extension/cutscape/align_window.py:124
 msgid "That's as far as the cutter's origin. If the mark is further than that, move the origin back on the cutter's panel and start again."
 msgstr ""
 
-#: extension/cutscape/align_window.py:177
+#: extension/cutscape/align_window.py:190
 msgid "Cut the cross"
 msgstr ""
 
-#: extension/cutscape/align_window.py:60
+#: extension/cutscape/align_window.py:62
 msgid "Each arrow moves:"
 msgstr ""
 
-#: extension/cutscape/align_window.py:161
+#: extension/cutscape/align_window.py:174
 #, python-brace-format
 msgid "Head at X {x:.2f} mm, Y {y:.2f} mm"
 msgstr ""
 
-#: extension/cutscape/align_window.py:182
+#: extension/cutscape/align_window.py:195
 msgid "Laser is on the cross"
 msgstr ""
 
-#: extension/cutscape/align_window.py:204
+#: extension/cutscape/align_window.py:217
 #, python-brace-format
 msgid "All four marks found. The sheet is turned {angle:.2f}° and stretched {x:+.2f}% and {y:+.2f}%; the marks agree to within {error:.2f} mm."
 msgstr ""
 
-#: extension/cutscape/align_window.py:171
+#: extension/cutscape/align_window.py:184
 #, python-brace-format
 msgid "Put scrap material in the cutter and move the head over it, at least {margin:.0f} mm from the origin. CutScape will cut a {size:.0f} mm cross there, so don't leave your printed sheet under it."
 msgstr ""
 
-#: extension/cutscape/align_window.py:179
+#: extension/cutscape/align_window.py:192
 msgid "Move the laser onto the centre of the cross you just cut."
 msgstr ""
 
-#: extension/cutscape/align_window.py:188
+#: extension/cutscape/align_window.py:201
 #, python-brace-format
 msgid "Move the laser onto crop mark {number} ({corner})."
 msgstr ""
 
-#: extension/cutscape/align_window.py:190
+#: extension/cutscape/align_window.py:203
 #, python-brace-format
 msgid "Move the blade tip onto crop mark {number} ({corner})."
 msgstr ""
 
-#: extension/cutscape/align_window.py:199
+#: extension/cutscape/align_window.py:212
 msgid "On the mark"
 msgstr ""
 
-#: extension/cutscape/align_window.py:196
+#: extension/cutscape/align_window.py:209
 msgid "This uses your model's usual laser offset. Calibrate it for a closer cut."
+msgstr ""
+
+#: extension/cutscape/align_window.py:162
+#, python-brace-format
+msgid "Crop mark {number} seems to be {distance:.0f} mm past the cutter's origin, where the head can't go. Click Back and check that you aimed at crop mark {aimed} ({corner}), and that the cutter's axis settings match how the sheet lies."
 msgstr ""
 
 #: extension/cutscape/cut_window.py:25
@@ -643,7 +661,7 @@ msgid "Cutting vinyl"
 msgstr ""
 
 #: extension/cutscape/cut_window.py:196
-#: extension/cutscape/cutter.py:454
+#: extension/cutscape/cutter.py:464
 msgid "cutter"
 msgstr ""
 
@@ -724,191 +742,191 @@ msgstr ""
 msgid "{what}, cut in {time}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:497
+#: extension/cutscape/cutter.py:507
 msgid "No cutter has been added."
 msgstr ""
 
-#: extension/cutscape/cutter.py:498
+#: extension/cutscape/cutter.py:508
 msgid "Removed the cutter you added."
 msgstr ""
 
-#: extension/cutscape/cutter.py:193
+#: extension/cutscape/cutter.py:203
 msgid "No cutter found. Check that it is plugged in and switched on, then try again."
 msgstr ""
 
-#: extension/cutscape/cutter.py:327
+#: extension/cutscape/cutter.py:337
 #, python-brace-format
 msgid ""
 "You can't write to {path} yet. To fix that, run this in a terminal, then unplug the cutter and plug it back in:\n"
 "  {command}"
 msgstr ""
 
-#: extension/cutscape/cutter.py:378
+#: extension/cutscape/cutter.py:388
 msgid "Set its baud rate and flow control on Cut's Connection tab."
 msgstr ""
 
-#: extension/cutscape/cutter.py:411
+#: extension/cutscape/cutter.py:421
 #, python-brace-format
 msgid "the printer queue {queue}"
 msgstr ""
 
-#: extension/cutscape/cutter.py:466
+#: extension/cutscape/cutter.py:476
 msgid "Set its language and steps per mm on Cut's Device tab."
 msgstr ""
 
-#: extension/cutscape/cutter.py:470
+#: extension/cutscape/cutter.py:480
 msgid "To check it, open Extensions > CutScape > Cut, choose Send a 50 mm test square and click Apply."
 msgstr ""
 
-#: extension/cutscape/cutter.py:479
+#: extension/cutscape/cutter.py:489
 msgid "Cut knows its speed and blade offset: leave both at 0 to use them."
 msgstr ""
 
-#: extension/cutscape/cutter.py:126
+#: extension/cutscape/cutter.py:136
 msgid "No cutter has been added yet. Plug it in and switch it on, then use Extensions > CutScape > Add Cutter. Or choose how to reach it on Cut's Connection tab."
 msgstr ""
 
-#: extension/cutscape/cutter.py:198
+#: extension/cutscape/cutter.py:208
 msgid "CUPS wouldn't list USB printers for this account, so a cutter that needs a printer queue can't be found."
 msgstr ""
 
-#: extension/cutscape/cutter.py:206
+#: extension/cutscape/cutter.py:216
 msgid "A USB cutter must be added to Windows first: Settings > Bluetooth & devices > Printers & scanners, with the Generic / Text Only driver. Then enter the printer's name in the Address field."
 msgstr ""
 
-#: extension/cutscape/cutter.py:316
+#: extension/cutscape/cutter.py:326
 msgid "CutScape needs to let you use your cutter."
 msgstr ""
 
-#: extension/cutscape/cutter.py:341
-#: extension/cutscape/cutter.py:258
+#: extension/cutscape/cutter.py:351
+#: extension/cutscape/cutter.py:268
 #: extension/cutscape/transports.py:209
-#: extension/cutscape/transports.py:421
+#: extension/cutscape/transports.py:423
 #, python-brace-format
 msgid "{path} isn't there. Is the cutter plugged in and switched on?"
 msgstr ""
 
-#: extension/cutscape/cutter.py:408
+#: extension/cutscape/cutter.py:418
 #, python-brace-format
 msgid "USB, as {device}"
 msgstr ""
 
-#: extension/cutscape/cutter.py:410
+#: extension/cutscape/cutter.py:420
 #, python-brace-format
 msgid "the serial port {port}"
 msgstr ""
 
-#: extension/cutscape/cutter.py:455
+#: extension/cutscape/cutter.py:465
 #, python-brace-format
 msgid "Added your {model}, connected through {connection}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:202
+#: extension/cutscape/cutter.py:212
 msgid "To allow it: sudo usermod -aG lpadmin $USER, then log out and back in."
 msgstr ""
 
-#: extension/cutscape/cutter.py:262
+#: extension/cutscape/cutter.py:272
 #, python-brace-format
 msgid "CutScape doesn't know {address}. Enter the name of a printer queue, a usb://… address, a USB id such as usb:0483:5750, a device file or a serial port."
 msgstr ""
 
-#: extension/cutscape/cutter.py:458
+#: extension/cutscape/cutter.py:468
 #, python-brace-format
 msgid "It calls itself {device}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:485
+#: extension/cutscape/cutter.py:495
 #, python-brace-format
 msgid "It's usually listed with force {force} and speed {speed}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:506
+#: extension/cutscape/cutter.py:516
 #, python-brace-format
 msgid "Removed its printer queue {queue}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:217
+#: extension/cutscape/cutter.py:227
 msgid "If it is connected another way, enter one of these in the Address field:"
 msgstr ""
 
-#: extension/cutscape/cutter.py:324
+#: extension/cutscape/cutter.py:334
 #, python-brace-format
 msgid "Added a udev rule ({file}) to give you access. Unplug the cutter and plug it back in to apply it."
 msgstr ""
 
-#: extension/cutscape/cutter.py:374
+#: extension/cutscape/cutter.py:384
 #, python-brace-format
 msgid "It talks at {baud} baud."
 msgstr ""
 
-#: extension/cutscape/cutter.py:395
+#: extension/cutscape/cutter.py:405
 #, python-brace-format
 msgid "Its printer queue {queue} had stopped: restarted it and cleared {count} stuck job(s)."
 msgstr ""
 
-#: extension/cutscape/cutter.py:397
+#: extension/cutscape/cutter.py:407
 #, python-brace-format
 msgid "Its printer queue {queue} had stopped: restarted it."
 msgstr ""
 
-#: extension/cutscape/cutter.py:435
+#: extension/cutscape/cutter.py:445
 msgid "More than one possible cutter is connected. Enter the address of yours in the Address field and click Apply again:"
 msgstr ""
 
-#: extension/cutscape/cutter.py:482
+#: extension/cutscape/cutter.py:492
 #, python-brace-format
 msgid "Its usual blade offset is {offset:g} mm."
 msgstr ""
 
-#: extension/cutscape/cutter.py:222
+#: extension/cutscape/cutter.py:232
 #, python-brace-format
 msgid "Left out {port} ({name}), which looks like a development board, not a cutter. If it really is your cutter, enter {port} in the Address field."
 msgstr ""
 
-#: extension/cutscape/cutter.py:322
+#: extension/cutscape/cutter.py:332
 #, python-brace-format
 msgid "Gave you access to it with a udev rule ({file})."
 msgstr ""
 
-#: extension/cutscape/cutter.py:364
+#: extension/cutscape/cutter.py:374
 #, python-brace-format
 msgid "You can't write to {path} yet."
 msgstr ""
 
-#: extension/cutscape/cutter.py:386
+#: extension/cutscape/cutter.py:396
 #, python-brace-format
 msgid "Pointed the printer queue {queue} at it."
 msgstr ""
 
-#: extension/cutscape/cutter.py:388
+#: extension/cutscape/cutter.py:398
 #, python-brace-format
 msgid "Created the printer queue {queue} for it."
 msgstr ""
 
-#: extension/cutscape/document.py:207
+#: extension/cutscape/document.py:211
 #: extension/cutscape/job.py:174
 #: extension/cutscape/job.py:229
 msgid "Nothing to cut"
 msgstr ""
 
-#: extension/cutscape/document.py:220
+#: extension/cutscape/document.py:224
 msgid "Select the lines to cut, then use Extensions > CutScape > Add Crop Marks."
 msgstr ""
 
-#: extension/cutscape/document.py:114
+#: extension/cutscape/document.py:115
 msgid "None of the selected objects can be cut"
 msgstr ""
 
-#: extension/cutscape/document.py:234
+#: extension/cutscape/document.py:238
 msgid "This drawing has no crop marks. Use Extensions > CutScape > Add Crop Marks and print it first."
 msgstr ""
 
-#: extension/cutscape/document.py:153
+#: extension/cutscape/document.py:154
 #, python-brace-format
 msgid "Can't convert text {id} to a path; convert it with Path > Object to Path"
 msgstr ""
 
-#: extension/cutscape/document.py:176
+#: extension/cutscape/document.py:180
 #, python-brace-format
 msgid "Text {id} must be converted to a path first"
 msgstr ""
@@ -1042,16 +1060,16 @@ msgstr ""
 msgid "{where} stopped accepting data for {seconds:.0f} s. Is the cutter online, with material loaded? Check its panel."
 msgstr ""
 
-#: extension/cutscape/transports.py:373
+#: extension/cutscape/transports.py:375
 msgid "No device file set"
 msgstr ""
 
-#: extension/cutscape/transports.py:423
+#: extension/cutscape/transports.py:425
 #, python-brace-format
 msgid "Could not write to {path}: {error}"
 msgstr ""
 
-#: extension/cutscape/transports.py:552
+#: extension/cutscape/transports.py:554
 #, python-brace-format
 msgid ""
 "Inkscape is running as a Flatpak, which can't see USB or serial ports. To let it, run this in a terminal, then restart Inkscape:\n"
@@ -1062,7 +1080,7 @@ msgstr ""
 msgid "Printing on Windows needs pywin32"
 msgstr ""
 
-#: extension/cutscape/transports.py:416
+#: extension/cutscape/transports.py:418
 #, python-brace-format
 msgid "No permission to write to {path}. Extensions > CutScape > Add Cutter fixes that with a udev rule; or join the lp group: sudo usermod -aG lp $USER, then log out and back in."
 msgstr ""
@@ -1082,26 +1100,26 @@ msgstr ""
 msgid "lp failed ({code}): {error}"
 msgstr ""
 
-#: extension/cutscape/transports.py:359
+#: extension/cutscape/transports.py:361
 msgid "The machine has stopped, but its tool may still be down. Raise it before you move anything."
 msgstr ""
 
-#: extension/cutscape/transports.py:479
+#: extension/cutscape/transports.py:481
 #, python-brace-format
 msgid "A USB id looks like usb:0483:5750, optionally followed by :SERIAL; got {path}"
 msgstr ""
 
-#: extension/cutscape/transports.py:488
+#: extension/cutscape/transports.py:490
 #, python-brace-format
 msgid "No USB printer {path} is connected. Is the cutter plugged in and switched on?"
 msgstr ""
 
-#: extension/cutscape/transports.py:492
+#: extension/cutscape/transports.py:494
 #, python-brace-format
 msgid "More than one USB printer matches {path}: {paths}. Add the serial number to tell them apart."
 msgstr ""
 
-#: extension/cutscape/transports.py:525
+#: extension/cutscape/transports.py:527
 #, python-brace-format
 msgid "No single serial port matches {port}; found {count}."
 msgstr ""
@@ -1115,11 +1133,11 @@ msgstr ""
 msgid "Could not run lp: {error}"
 msgstr ""
 
-#: extension/cutscape/transports.py:354
+#: extension/cutscape/transports.py:356
 msgid "CutScape stopped sending. The machine may still finish the moves it has."
 msgstr ""
 
-#: extension/cutscape/transports.py:357
+#: extension/cutscape/transports.py:359
 msgid "The machine has stopped and its tool is up."
 msgstr ""
 
@@ -1133,7 +1151,7 @@ msgstr ""
 msgid "No reply to {command} within {seconds} s"
 msgstr ""
 
-#: extension/cutscape/transports.py:403
+#: extension/cutscape/transports.py:405
 #, python-brace-format
 msgid "{sent} of {total} bytes were sent."
 msgstr ""
