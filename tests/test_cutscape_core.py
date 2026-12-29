@@ -111,6 +111,44 @@ def test_cutcutgo_preset():
     assert s.device()['serial'] == dict(baud='115200', flow='none')
 
 
+#: An F, which shows a design that's turned or mirrored
+F = [(10, 30), (10, 0), (30, 0)]
+
+
+@pytest.mark.parametrize('kind, z', [('paper', '-8.5'), ('vinyl', '-9')])
+def test_maker_3_blade_presets(kind, z):
+    """ Holder B after both tools have homed, at the material's own depth
+    and the speeds that worked, whatever Cut's heights are
+    """
+    s = job.Settings(preset='Cricut Maker 3 %s (CutCutGo)' % kind, speed=1,
+                     gcode_z_up=5, gcode_z_down=-1)
+    plan = job.plan([F], 297, s)
+    assert not plan.problems()
+    lines = job.encode(plan, s).decode().splitlines()
+    assert lines == ['$HZ', 'G90 G21', 'T0', 'G1 Z0 F300', 'T1', 'G1 Z0 F300',
+                     'M5', 'G21', 'G90',
+                     'G01 Z0 F300', 'G01 X20 Y30 F1500', 'G01 Z%s F300' % z,
+                     'G01 X20 Y0 F600', 'G01 X0 Y0 F600',
+                     'G01 Z0 F300', 'G01 X0 Y0 F1500', 'M2']
+
+
+def test_maker_3_pen_preset():
+    """ Holder A, never touching the blade's """
+    s = job.Settings(preset='Cricut Maker 3 pen (CutCutGo)', speed=1)
+    lines = job.encode(job.plan([F], 297, s), s).decode().splitlines()
+    assert 'T0' in lines and 'T1' not in lines
+    assert 'G01 Z-6 F300' in lines
+
+
+def test_maker_3_stays_on_the_mat():
+    """ The firmware has no soft limits, so the preset has the mat's """
+    s = job.Settings(preset='Cricut Maker 3 paper (CutCutGo)', speed=1)
+    big = [(0, 0), (302, 0), (302, 306)]
+    assert job.plan([big], 400, s).problems() == [
+        'The job is 302.0 mm wide but the material is only 301.0 mm.',
+        'The job is 306.0 mm long but the material is only 304.8 mm.']
+
+
 def test_freeexpression_preset():
     """ HPGL units of 1/400 inch, with X along the mat feed """
     s = job.Settings(preset='Cricut Expression / Cake (FreeExpression)')

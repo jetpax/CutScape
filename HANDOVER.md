@@ -212,8 +212,23 @@ inkex path ops is the main porting cost.
   CDC `04d8:000a`, homing on (`$H`), 1500 mm/min max rate, 330 mm X travel; its
   Inkscape extension sends Y down the mat from the top left and Z0/Z-8.5. A G-code
   preset can now carry `gcode_start`, `z_up` and `z_down`, which win over Cut's.
+  Maker 3: three presets (`_maker3`) for DnG-Crafts' fork, one per tool and depth, as
+  a preset's Z wins over Cut's. X0 is the right edge of the grid and +X goes left, so
+  X and Y are both inverted. Squares and a pen plot at these depths were cut on the
+  user's machine by hand-written jobs (2026-12-28); CutScape's output matches them,
+  and it has sent one job there itself (vinyl, from the shell, not yet from
+  Inkscape). `gcode_travel` and `gcode_plunge` keep to the speeds tried, in place of
+  GRBL's rapids (5000 mm/min there).
   The Joy 2 Pico 2 conversion (hackaday.io project 206395) has no public firmware
   yet; its GitHub link was 404 on 2026-11-13.
+- **Long G-code jobs:** GRBL answers `M2` only when every move it holds is done (128 on
+  CutCutGo), so a fixed 30 s wait failed on any job with a longer tail. `_send_acked`
+  now asks GRBL for its status and gives up only when it's silent or still that long.
+- **Curves cut as straight lines (open):** the user saw it on that vinyl job. At the
+  default tolerance (0.05) a 40 mm circle is lines of up to 2 mm, and where they meet
+  at more than `blade_cutoff` (5°) `blade_offset` adds a 0.02 mm swivel arc, sideways
+  to the cut. By calculation, GRBL brakes from 10 to 2 mm/s or less at each. Tolerance
+  0.01 with cutoff 20 looks better on paper; not cut yet.
 - **Serial on Linux:** a Silver Bullet owner on Linux couldn't get CutScape to
   recognise the port, though their own software could use it. Their first report's
   paths suggest Flathub's Inkscape, not yet confirmed. As of 1.4.4 on GNOME 50 it

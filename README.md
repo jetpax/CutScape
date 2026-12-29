@@ -293,10 +293,10 @@ G-code, then try a pen before a knife.
 
 Cricut's own firmware works only with Cricut's software, so CutScape can't
 drive it. Some open-source firmware replaces it, and CutScape has presets for
-two. Installing either means opening the machine and erases Cricut's firmware
-for good: follow the project's own instructions. Neither preset has been tried
-on a machine yet, so start with a test on scrap, and please open an issue with
-what happens.
+three machines. Installing it means opening the machine and erases Cricut's firmware
+for good: follow the project's own instructions. The first two haven't been
+tried on a machine yet. Start with a test on scrap, and please open an issue
+with what happens.
 
 - **Cricut Expression / Cake (FreeExpression)**, for
   [FreeExpression](https://github.com/markawilliamson/FreeExpression): HPGL
@@ -309,6 +309,17 @@ what happens.
   moves at up to 1500 mm/min, so anything over 2.5 cm/s makes no difference.
   CutCutGo's Inkcut guide suggests a left margin of at least 40 mm: **Margin x**
   on Cut's **Material** tab.
+- **Cricut Maker 3 pen, paper and vinyl (CutCutGo)**, for
+  [DnG-Crafts' CutCutGo](https://github.com/DnG-Crafts/cutcutgo) on the Maker 3:
+  G-code. The pen goes in holder A and is lowered to Z −6; the fine-point blade
+  goes in holder B and cuts paper at Z −8.5 and vinyl at Z −9. The right depth
+  depends on how the tool sits in its holder, so try a small shape first.
+  - Set **Speed** to 1 cm/s, and **Blade offset** to 0.25 mm for the blade or 0
+    for the pen.
+  - Load the mat with the feed button. The job goes in the top right corner of
+    its grid: **Margin x** moves it left and **Margin y** down.
+  - The size is the 12 × 12 inch mat's. For the longer mat, set **Length** on the
+    **Material** tab.
 
 ## Troubleshooting
 

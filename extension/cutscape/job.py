@@ -284,4 +284,5 @@ def protocol(device, s):
         mode=o['dmpl_mode'], newline=s.hpgl_newline,
         separate_z=s.hpgl_separate_z, z_up=o.get('z_up', s.gcode_z_up),
         z_down=o.get('z_down', s.gcode_z_down),
-        start=o.get('gcode_start', ''))
+        start=o.get('gcode_start', ''), travel=o.get('gcode_travel', 0),
+        plunge=o.get('gcode_plunge', 0))

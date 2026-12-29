@@ -237,6 +237,60 @@ def _stalled(where, seconds):
 #: which drops anything sent while it boots.
 WAKE_DELAY = 2.0
 
+#: s between asking a controller for its status while it's busy
+POLL = 0.5
+
+
+def _reports_status(s):
+    """ Whether the controller answers "?" with <State|position...>, as GRBL
+    does at any time. Others take it as part of a line, so end the line.
+    """
+    s.timeout = POLL
+    s.write(b'?\n')
+    found, since = False, time.monotonic()
+    #: Until it falls quiet; some send reports of their own all the time
+    while time.monotonic() - since < 4 * POLL:
+        reply = s.readline()
+        if not reply:
+            break
+        found = found or reply.startswith(b'<')
+    s.reset_input_buffer()
+    return found
+
+
+def _await_ok(s, line, timeout, polls):
+    """ Wait for the "ok" to line. A controller that holds many moves (GRBL
+    takes up to 128) answers late when it's full, and M2 or a dwell only
+    after all of them. So where it reports its status, timeout is how long
+    it may stay silent or still, not how long the moves may take.
+    """
+    s.timeout = POLL if polls else timeout
+    since, last, buf = time.monotonic(), None, b''
+    while True:
+        got = s.readline()
+        buf += got
+        if not buf.endswith(b'\n'):
+            #: Nothing yet, or half a line
+            if time.monotonic() - since > timeout or not (polls or got):
+                raise TransportError(
+                    _("No reply to {command} within {seconds} s").format(
+                        command=line, seconds=timeout))
+            if polls and not got:
+                s.write(b'?')
+            continue
+        reply = buf.decode('ascii', errors='replace').strip().lower()
+        buf = b''
+        if reply.startswith('ok'):
+            return
+        if reply.startswith(('error', 'alarm', '<alarm')):
+            raise TransportError("%r: %s" % (line, reply))
+        if reply.startswith('<'):
+            #: State and position; what follows them changes by itself. On
+            #: hold it's waiting for the user.
+            status = reply.split('|')[:2]
+            if status != last or status[0].startswith(('<hold', '<door')):
+                last, since = status, time.monotonic()
+
 
 def _send_acked(s, data, timeout):
     #: Wake it, let it boot, then drop its welcome message and the replies
@@ -244,22 +298,13 @@ def _send_acked(s, data, timeout):
     s.write(b'\r\n\r\n')
     time.sleep(WAKE_DELAY)
     s.reset_input_buffer()
+    polls = _reports_status(s)
     for line in data.decode('ascii').splitlines():
         line = line.split(';', 1)[0].strip()
         if not line:
             continue
         s.write(line.encode('ascii') + b'\n')
-        while True:
-            reply = s.readline()
-            if not reply:
-                raise TransportError(
-                    _("No reply to {command} within {seconds} s").format(
-                        command=line, seconds=timeout))
-            reply = reply.decode('ascii', errors='replace').strip().lower()
-            if reply.startswith('ok'):
-                break
-            if reply.startswith(('error', 'alarm')):
-                raise TransportError("%r: %s" % (line, reply))
+        _await_ok(s, line, timeout, polls)
 
 
 def to_device(data, path, timeout=STALL_TIMEOUT):

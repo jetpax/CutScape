@@ -10,6 +10,7 @@ import select
 import subprocess
 import sys
 import threading
+import time
 
 import pytest
 
@@ -302,6 +303,84 @@ def test_send_acked_no_reply(monkeypatch):
     s.readline = lambda: b''
     with pytest.raises(TransportError, match='No reply to G21'):
         transports._send_acked(s, b'G21\n', 1)
+
+
+class BusyGrbl(FakeGrbl):
+    """ Reports its status, and answers M2 only once its moves are done """
+    def __init__(self, busy, state='Run', moving=True):
+        super(BusyGrbl, self).__init__()
+        self.busy, self.state, self.moving = busy, state, moving
+        self.done, self.polls = None, 0
+
+    def write(self, data):
+        if data.startswith(b'?'):
+            self.polls += 1
+            x = self.polls if self.moving and self.done else 0
+            self.replies.append(b'<%s|MPos:%d.000,0.000,0.000|F:%d>\r\n' % (
+                self.state.encode() if self.done else b'Idle', x, self.polls))
+            data = data[1:]
+            if not data:
+                return 1
+        if data.startswith(b'M2'):
+            self.done = time.monotonic() + self.busy
+            self.lines.append(b'M2')
+            return len(data)
+        return super(BusyGrbl, self).write(data)
+
+    def readline(self):
+        if self.done and time.monotonic() > self.done:
+            self.done = None
+            self.replies.append(b'ok\r\n')
+        if not self.replies:
+            time.sleep(self.timeout)
+        return super(BusyGrbl, self).readline()
+
+
+@pytest.fixture
+def quick(monkeypatch):
+    monkeypatch.setattr(transports, 'WAKE_DELAY', 0.05)
+    monkeypatch.setattr(transports, 'POLL', 0.01)
+
+
+@pytest.mark.parametrize('state', ['Run', 'Hold:0'])
+def test_send_acked_waits_for_a_long_job(quick, state):
+    """ GRBL answers M2 when every move it holds is done, which can take
+    far longer than the timeout. On hold it stands still for the user.
+    """
+    s = BusyGrbl(busy=0.5, state=state, moving=state == 'Run')
+    transports._send_acked(s, b'G21\nM2\n', 0.1)
+    assert s.lines[-2:] == [b'G21', b'M2'] and s.polls > 5
+
+
+def test_send_acked_notices_a_machine_standing_still(quick):
+    s = BusyGrbl(busy=5, moving=False)
+    start = time.monotonic()
+    with pytest.raises(TransportError, match='No reply to M2'):
+        transports._send_acked(s, b'M2\n', 0.1)
+    assert time.monotonic() - start < 1
+
+
+def test_send_acked_sees_an_alarm_in_the_status(quick):
+    s = BusyGrbl(busy=5, state='Alarm')
+    with pytest.raises(TransportError, match='alarm'):
+        transports._send_acked(s, b'M2\n', 1)
+
+
+def test_send_acked_joins_half_a_reply(quick):
+    """ Asking for the status means short reads, which can split a line """
+    s = BusyGrbl(busy=0)
+    s.write(b'?')
+    transports._reports_status(s)
+    s.replies = [b'o', b'k\r\n']
+    transports._await_ok(s, 'G21', 1, True)
+    assert not s.replies
+
+
+def test_send_acked_never_asks_others_for_a_status(quick):
+    """ Only GRBL takes "?" at any time; it would spoil another's lines """
+    s = FakeGrbl()
+    transports._send_acked(s, b'G21\nG90\n', 1)
+    assert s.written.count(b'?') == 1
 
 
 # -----------------------------------------------------------------------------

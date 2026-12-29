@@ -184,7 +184,9 @@ class GCode(Protocol):
     """ G-code in millimetres, for GRBL and similar controllers. The tool
     is lifted to z_up for travel and lowered to z_down to cut; with both
     the same, no Z moves are sent and G0/G1 alone imply up/down. start goes
-    before everything, to select a tool and home, say.
+    before everything, to select a tool and home, say. travel and plunge
+    are feeds in mm/min for the moves between cuts and for Z; without them
+    those go at the controller's rapid rate, and Z goes down at speed.
     """
     name = 'gcode'
     steps_per_mm = 1.0
@@ -210,15 +212,24 @@ class GCode(Protocol):
         out = ''
         z_up = float(self.options.get('z_up', 0))
         z_down = float(self.options.get('z_down', 0))
+        travel = self.options.get('travel', 0)
+        plunge = self.options.get('plunge', 0)
         if z_up != z_down and down != self._down:
             if down:
-                out += 'G01 Z%s%s\n' % (self._num(z_down), self._feed())
+                out += 'G01 Z%s%s\n' % (
+                    self._num(z_down),
+                    ' F%s' % self._num(plunge) if plunge else self._feed())
+            elif plunge:
+                out += 'G01 Z%s F%s\n' % (self._num(z_up), self._num(plunge))
             else:
                 out += 'G00 Z%s\n' % self._num(z_up)
         self._down = down
-        line = 'G0%i X%s Y%s' % (1 if down else 0, self._num(x), self._num(y))
+        line = 'G0%i X%s Y%s' % (1 if down or travel else 0, self._num(x),
+                                 self._num(y))
         if down:
             line += self._feed()
+        elif travel:
+            line += ' F%s' % self._num(travel)
         return out + line + '\n'
 
     def end(self, x, y):

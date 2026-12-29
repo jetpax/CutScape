@@ -10,7 +10,9 @@ Orientation maps material space to the device's axes: swap_xy exchanges
 them, invert_x/invert_y reflect the job in place (it stays at the origin).
 serial is the baud rate and flow control Add Cutter sets up when it finds
 the cutter on a serial port. A G-code preset may also have gcode_start, sent
-before each job, and its own z_up and z_down, which win over Cut's.
+before each job, and its own z_up and z_down, which win over Cut's; and
+gcode_travel and gcode_plunge, mm/min, for moves between cuts and for raising
+and lowering the tool, where the controller's own rapids aren't wanted.
 laser is where a laser pointer's dot is from the blade, along the device's
 axes in millimetres, until the user calibrates it (see align). blade, force
 and speed are its usual blade offset and ranges, for Add Cutter to mention.
@@ -37,6 +39,25 @@ def _preset(name, protocol='hpgl', width=0.0, length=0.0, steps=None,
 
 #: What GRBL speaks over USB
 GRBL = dict(baud='115200', flow='none')
+
+
+def _maker3(name, tool, z_down, **options):
+    """ A Cricut Maker 3 on DnG-Crafts' CutCutGo (github.com/DnG-Crafts/
+    cutcutgo): GRBL with X0 at the right edge of the mat's grid and X to the
+    left, Y0 at its top edge and Y down the mat. Tool 0 is the pen in holder
+    A, 1 the blade in holder B; the firmware allows for the distance between
+    them. It has no soft limits, so width and length are the 12 inch mat's
+    grid. The tools home first ($HZ; X homes at power-on), and the speeds are
+    its author's. Cut on a real Maker 3 with these depths on 2026-12-28 by
+    jobs written by hand; they change with how the tool sits in its holder.
+    """
+    start = '$HZ\nG90 G21\nT0\nG1 Z0 F300\n'
+    if tool:
+        start += 'T1\nG1 Z0 F300\nM5\n'
+    return _preset(name, 'gcode', width=301, length=12 * IN, invert_x=True,
+                   invert_y=True, serial=GRBL, gcode_start=start, z_up=0.0,
+                   z_down=z_down, gcode_travel=1500, gcode_plunge=300,
+                   **options)
 
 def saga(speed):
     """ Secabo's SAGA-built cutters, from the driver data DrawCut ships for
@@ -73,6 +94,9 @@ PRESETS = OrderedDict([
     #: Inkscape extension lifts to Z0 and cuts paper at Z-8.5.
     _preset('Cricut Maker (CutCutGo)', 'gcode', width=330, invert_y=True,
             serial=GRBL, gcode_start='T0\n$H\n', z_up=0.0, z_down=-8.5),
+    _maker3('Cricut Maker 3 paper (CutCutGo)', 1, -8.5, blade=0.25),
+    _maker3('Cricut Maker 3 pen (CutCutGo)', 0, -6.0),
+    _maker3('Cricut Maker 3 vinyl (CutCutGo)', 1, -9.0, blade=0.25),
     _preset('GCC Bobcat 60', width=600),
     _preset('Graphtec 8000-130', width=1300, length=7000),
     _preset('Graphtec CE5000-60', width=600),
