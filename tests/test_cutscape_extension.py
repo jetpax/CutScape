@@ -453,8 +453,8 @@ def test_with_no_window_a_bug_is_still_raised(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize('args, leaves', [
-    (['--action=preview'], False),
-    (['--action=find'], False),
+    (['--action=preview', '--id=star'], False),
+    (['--action=find', '--id=star'], False),
     (['--entry=clear'], False),
     (['--entry=marks', '--id=star'], False),
     (['--action=send'], True),

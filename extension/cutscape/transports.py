@@ -321,6 +321,8 @@ def _halt(s, timeout, home):
         s.write(b'?')
         if s.readline().lower().startswith((b'<hold:0', b'<idle', b'<alarm')):
             break
+        #: It answers in a millisecond, and has a tool to slow down
+        time.sleep(0.05)
     s.write(b'\x18')
     time.sleep(WAKE_DELAY)
     s.reset_input_buffer()
