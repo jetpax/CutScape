@@ -5,6 +5,7 @@ Shapes are flattened to polylines in millimetres, in page coordinates
 (origin at the page's top-left, y down, like the SVG).
 """
 import os
+import shutil
 import tempfile
 
 import inkex
@@ -153,14 +154,17 @@ def text_to_paths(document, ids):
             raise ValueError(_("Can't convert text {id} to a path; convert "
                                "it with Path > Object to Path").format(id=i))
     tmp = tempfile.mkdtemp(prefix='cutscape-')
-    path = os.path.join(tmp, 'input.svg')
-    with open(path, 'wb') as f:
-        document.write(f)
-    actions = ['select-by-id:' + ','.join(ids), 'object-to-path',
-               'export-overwrite', 'export-do']
-    inkscape(path, actions=';'.join(actions))
-    with open(path, 'rb') as f:
-        return inkex.load_svg(f)
+    try:
+        path = os.path.join(tmp, 'input.svg')
+        with open(path, 'wb') as f:
+            document.write(f)
+        actions = ['select-by-id:' + ','.join(ids), 'object-to-path',
+                   'export-overwrite', 'export-do']
+        inkscape(path, actions=';'.join(actions))
+        with open(path, 'rb') as f:
+            return inkex.load_svg(f)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def polylines(svg, roots, tolerance=0.05):

@@ -164,7 +164,9 @@ def to_serial(data, port, baud=9600, flow='xonxoff', ack=False,
                            write_timeout=timeout,
                            xonxoff=flow == 'xonxoff',
                            rtscts=flow == 'rtscts',
-                           dsrdtr=flow == 'dsrdtr') as s:
+                           dsrdtr=flow == 'dsrdtr',
+                           #: Two jobs at once would mix their moves
+                           exclusive=True) as s:
             if ack:
                 _send_acked(s, data, timeout, stopped, home)
             else:
@@ -173,6 +175,10 @@ def to_serial(data, port, baud=9600, flow='xonxoff', ack=False,
     except serial.SerialTimeoutException:
         raise TransportError(_stalled(port, timeout))
     except serial.SerialException as e:
+        if e.errno in (errno.EAGAIN, errno.EWOULDBLOCK):
+            raise TransportError(_(
+                "{port} is in use. If CutScape is still cutting, wait until "
+                "it's done, or stop it in its window.").format(port=port))
         raise TransportError(_serial_error(port, e))
     return port
 

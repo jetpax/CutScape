@@ -19,8 +19,8 @@ import inkex  # noqa: E402
 warnings.simplefilter('ignore')
 
 from cutscape import (  # noqa: E402
-    add_window, align, align_window, cut_window, cutter, devices, document,
-    job, marks, notify, preview, protocols, transports)
+    add_window, align, align_window, apart, cut_window, cutter, devices,
+    document, job, marks, notify, preview, protocols, transports)
 from cutscape.i18n import _  # noqa: E402
 
 CONNECTION = dict(transport=cutter.ADDED, printer='', device='/dev/usb/lp0',
@@ -37,6 +37,9 @@ ISSUES = 'https://github.com/jetpax/CutScape/issues'
 
 #: What Cut's "Apply will" offers
 CUT_ACTIONS = ('preview', 'send', 'test', 'align', 'calibrate')
+
+#: What doesn't change the drawing, so Inkscape needn't wait for it
+APART = ('send', 'test', 'align', 'calibrate', 'add', 'remove')
 
 
 class CutScape(inkex.EffectExtension):
@@ -60,27 +63,35 @@ class CutScape(inkex.EffectExtension):
         for name, default in list(CONNECTION.items()) + list(ADD.items()):
             pars.add_argument('--' + name, default=default)
 
-    def effect(self):
-        try:
-            self.act()
-        except (ValueError, cutter.CutterError, transports.TransportError,
-                inkex.AbortExtension) as e:
-            #: "No cutter found" is an answer, not a crash
-            if not notify.show(str(e), kind=notify.WARNING):
-                raise inkex.AbortExtension(str(e))
-        except Exception:
-            text = _("Something went wrong inside CutScape. Please report it "
-                     "at {url} with this:").format(url=ISSUES) + '\n\n' + \
-                traceback.format_exc()
-            if not notify.show(text, kind=notify.WARNING, report=True):
-                raise
+    def parse_arguments(self, args):
+        self.args = args
+        super(CutScape, self).parse_arguments(args)
 
-    def act(self):
+    def effect(self):
         o = self.options
         if o.entry:
             o.action = o.entry
         elif o.action not in CUT_ACTIONS:
             o.action = 'preview'
+        if o.action in APART and apart.run(
+                os.path.abspath(__file__), self.args, o.input_file):
+            return
+        try:
+            self.act()
+        except (ValueError, cutter.CutterError, transports.TransportError,
+                inkex.AbortExtension) as e:
+            #: "No cutter found" is an answer, not a crash
+            if not apart.show(str(e), kind=notify.WARNING):
+                raise inkex.AbortExtension(str(e))
+        except Exception:
+            text = _("Something went wrong inside CutScape. Please report it "
+                     "at {url} with this:").format(url=ISSUES) + '\n\n' + \
+                traceback.format_exc()
+            if not apart.show(text, kind=notify.WARNING, report=True):
+                raise
+
+    def act(self):
+        o = self.options
         if o.action == 'clear':
             preview.remove(self.svg)
             return
@@ -248,7 +259,7 @@ class CutScape(inkex.EffectExtension):
         """ Tell the user something that isn't an error, in CutScape's own
         window when possible (see notify)
         """
-        if not notify.show(text, kind=kind, report=report):
+        if not apart.show(text, kind=kind, report=report):
             self.msg(text)
 
     @staticmethod
@@ -290,4 +301,5 @@ class CutScape(inkex.EffectExtension):
 
 
 if __name__ == '__main__':
-    CutScape().run()
+    with apart.cleaned_up():
+        CutScape().run()

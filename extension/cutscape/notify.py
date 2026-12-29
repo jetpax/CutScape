@@ -21,11 +21,14 @@ INFO, WARNING = 'info', 'warning'
 
 def _dark():
     """ Whether Inkscape is set to a dark theme """
-    here = os.path.dirname(os.path.abspath(__file__))
     #: Inkscape tells extensions its profile; else, the one this is
-    #: installed in: <profile>/extensions/cutscape/cutscape
-    profile = os.environ.get('INKSCAPE_PROFILE_DIR') or os.path.join(
-        here, '..', '..', '..')
+    #: installed in, somewhere under <profile>/extensions
+    profile = os.environ.get('INKSCAPE_PROFILE_DIR')
+    if not profile:
+        profile = os.path.abspath(__file__)
+        while os.path.basename(profile) not in ('extensions', ''):
+            profile = os.path.dirname(profile)
+        profile = os.path.dirname(profile)
     try:
         root = ET.parse(os.path.join(profile, 'preferences.xml')).getroot()
     except (OSError, ET.ParseError):
@@ -48,6 +51,23 @@ def _start_gtk():
         Gtk.Settings.get_default().set_property(
             'gtk-application-prefer-dark-theme', True)
     return Gtk
+
+
+def available():
+    """ Whether a window can be shown, without starting GTK to find out: that
+    puts another icon in macOS's Dock
+    """
+    if os.environ.get('CUTSCAPE_STDERR'):
+        return False
+    if sys.platform not in ('darwin', 'win32') and not (
+            os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+        return False
+    try:
+        import gi
+        gi.require_version('Gtk', '3.0')
+    except (ImportError, ValueError):
+        return False
+    return True
 
 
 def gtk():

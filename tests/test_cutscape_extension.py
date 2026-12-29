@@ -3,6 +3,7 @@ CutScape as Inkscape runs it: the effect script on a document, via inkex.
 Text-to-path conversion needs a real Inkscape, so these tests stick to
 shapes.
 """
+import os
 import subprocess
 import sys
 
@@ -449,3 +450,31 @@ def test_with_no_window_a_bug_is_still_raised(tmp_path, monkeypatch):
     monkeypatch.setattr(job, 'plan', broken)
     with pytest.raises(RuntimeError):
         run(tmp_path, '--action=preview', '--id=star')
+
+
+@pytest.mark.parametrize('args, leaves', [
+    (['--action=preview'], False),
+    (['--action=find'], False),
+    (['--entry=clear'], False),
+    (['--entry=marks', '--id=star'], False),
+    (['--action=send'], True),
+    (['--action=test'], True),
+    (['--action=align'], True),
+    (['--action=calibrate'], True),
+    (['--entry=add'], True),
+    (['--entry=remove'], True)])
+def test_inkscape_only_waits_for_changes(tmp_path, monkeypatch, args, leaves):
+    from cutscape import apart
+    started = []
+    monkeypatch.setattr(apart, 'run', lambda script, args, drawing:
+                        started.append((script, args, drawing)) or True)
+    ext, out = run(tmp_path, *args)
+    if not leaves:
+        assert not started
+        return
+    (script, given, drawing), = started
+    assert os.path.basename(script) == 'cutscape_cut.py'
+    assert given[:len(args)] == args
+    assert os.path.abspath(given[-1]) == drawing
+    #: The drawing stays as it is
+    assert not out.exists() or not out.read_bytes()

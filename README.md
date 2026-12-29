@@ -89,7 +89,7 @@ First, add your cutter: plug it in, switch it on, and use
 A G-code machine on a serial port says when it's done, so CutScape first shows
 the size and about how long it takes, and cuts when you click **Cut**. While it
 cuts you can see the time left, and **Stop** halts the machine and lifts the
-tool. If the machine can't report its status, **Stop** only ends the sending.
+tool. You can go on drawing in Inkscape meanwhile. If the machine can't report its status, **Stop** only ends the sending.
 Stop hasn't been tried on a real machine yet, so keep its power switch in reach.
 
 <img src="docs/images/cutscape-cut-window.png" width="420" alt="The window before a cut: its size and time, what the cutter is set up for, and the depth">

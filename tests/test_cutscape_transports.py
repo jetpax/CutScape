@@ -474,3 +474,19 @@ def test_queue_devices(monkeypatch):
     assert transports.queue_devices() == {
         'cutter': 'usb://SAGACNC/SAGA%20Cutter%20Plotter?serial=x',
         'Samsung': 'dnssd://Samsung._ipp._tcp.local/'}
+
+
+@pytest.mark.skipif(sys.platform == 'win32', reason="No pty")
+def test_two_jobs_never_share_a_port():
+    """ Inkscape can start another cut while CutScape is still cutting """
+    import pty
+    import serial
+    ours, theirs = pty.openpty()
+    try:
+        name = os.ttyname(theirs)
+        with serial.Serial(name, exclusive=True):
+            with pytest.raises(TransportError, match='is in use'):
+                transports.to_serial(b'G21\n', name, 9600)
+    finally:
+        os.close(ours)
+        os.close(theirs)

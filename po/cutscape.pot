@@ -385,49 +385,49 @@ msgstr ""
 msgid "Preview or cut the selection on a vinyl cutter or plotter"
 msgstr ""
 
-#: extension/cutscape_cut.py:185
+#: extension/cutscape_cut.py:196
 msgid "Added four crop marks, and moved the lines to cut to a hidden layer so they don't print."
 msgstr ""
 
-#: extension/cutscape_cut.py:191
+#: extension/cutscape_cut.py:202
 msgid "Next, print it at 100%, with no \"fit to page\". Put the sheet in the cutter and set the cutter's origin just outside the marks, at the corner where the cutter starts, so the head can reach all four. Then open Extensions > CutScape > Cut, choose Line up with printed crop marks and cut, and click Apply."
 msgstr ""
 
-#: extension/cutscape_cut.py:188
+#: extension/cutscape_cut.py:199
 msgid "The marks don't all fit on the page, leaving room for the printer's margin. Make the page bigger or the design smaller, and add them again."
 msgstr ""
 
-#: extension/cutscape_cut.py:134
+#: extension/cutscape_cut.py:145
 #, python-brace-format
 msgid "Sent {width:.0f} × {height:.0f} mm, {metres:.2f} m of cuts ({size} bytes) to {where}."
 msgstr ""
 
-#: extension/cutscape_cut.py:155
+#: extension/cutscape_cut.py:166
 #, python-brace-format
 msgid "Measure it: if it isn't {size:.0f} mm, the cutter's steps per mm are wrong."
 msgstr ""
 
-#: extension/cutscape_cut.py:172
+#: extension/cutscape_cut.py:183
 #, python-brace-format
 msgid "{width:.0f} × {height:.0f} mm"
 msgstr ""
 
-#: extension/cutscape_cut.py:221
+#: extension/cutscape_cut.py:232
 #, python-brace-format
 msgid "Sent {metres:.2f} m of cuts, lined up with the printed sheet, to {where}."
 msgstr ""
 
-#: extension/cutscape_cut.py:238
+#: extension/cutscape_cut.py:249
 #, python-brace-format
 msgid "Laser calibrated. It points {x:+.2f} mm along X and {y:+.2f} mm along Y from the blade, and CutScape will remember that."
 msgstr ""
 
-#: extension/cutscape_cut.py:128
+#: extension/cutscape_cut.py:139
 #, python-brace-format
 msgid "Sent a {size:.0f} mm test square to {where}. Measure it: if it isn't {size:.0f} mm, the cutter's steps per mm are wrong."
 msgstr ""
 
-#: extension/cutscape_cut.py:72
+#: extension/cutscape_cut.py:87
 #, python-brace-format
 msgid "Something went wrong inside CutScape. Please report it at {url} with this:"
 msgstr ""
@@ -782,8 +782,8 @@ msgstr ""
 
 #: extension/cutscape/cutter.py:341
 #: extension/cutscape/cutter.py:258
-#: extension/cutscape/transports.py:203
-#: extension/cutscape/transports.py:415
+#: extension/cutscape/transports.py:209
+#: extension/cutscape/transports.py:421
 #, python-brace-format
 msgid "{path} isn't there. Is the cutter plugged in and switched on?"
 msgstr ""
@@ -1025,33 +1025,33 @@ msgstr ""
 msgid "No serial port set"
 msgstr ""
 
-#: extension/cutscape/transports.py:193
+#: extension/cutscape/transports.py:199
 #, python-brace-format
 msgid ""
 "You can't use {path} yet. To fix that, run this in a terminal, then log out and back in:\n"
 "  sudo usermod -aG {group} $USER"
 msgstr ""
 
-#: extension/cutscape/transports.py:205
+#: extension/cutscape/transports.py:211
 #, python-brace-format
 msgid "Serial port {port}: {error}"
 msgstr ""
 
-#: extension/cutscape/transports.py:236
+#: extension/cutscape/transports.py:242
 #, python-brace-format
 msgid "{where} stopped accepting data for {seconds:.0f} s. Is the cutter online, with material loaded? Check its panel."
 msgstr ""
 
-#: extension/cutscape/transports.py:367
+#: extension/cutscape/transports.py:373
 msgid "No device file set"
 msgstr ""
 
-#: extension/cutscape/transports.py:417
+#: extension/cutscape/transports.py:423
 #, python-brace-format
 msgid "Could not write to {path}: {error}"
 msgstr ""
 
-#: extension/cutscape/transports.py:546
+#: extension/cutscape/transports.py:552
 #, python-brace-format
 msgid ""
 "Inkscape is running as a Flatpak, which can't see USB or serial ports. To let it, run this in a terminal, then restart Inkscape:\n"
@@ -1062,7 +1062,7 @@ msgstr ""
 msgid "Printing on Windows needs pywin32"
 msgstr ""
 
-#: extension/cutscape/transports.py:410
+#: extension/cutscape/transports.py:416
 #, python-brace-format
 msgid "No permission to write to {path}. Extensions > CutScape > Add Cutter fixes that with a udev rule; or join the lp group: sudo usermod -aG lp $USER, then log out and back in."
 msgstr ""
@@ -1082,26 +1082,26 @@ msgstr ""
 msgid "lp failed ({code}): {error}"
 msgstr ""
 
-#: extension/cutscape/transports.py:353
+#: extension/cutscape/transports.py:359
 msgid "The machine has stopped, but its tool may still be down. Raise it before you move anything."
 msgstr ""
 
-#: extension/cutscape/transports.py:473
+#: extension/cutscape/transports.py:479
 #, python-brace-format
 msgid "A USB id looks like usb:0483:5750, optionally followed by :SERIAL; got {path}"
 msgstr ""
 
-#: extension/cutscape/transports.py:482
+#: extension/cutscape/transports.py:488
 #, python-brace-format
 msgid "No USB printer {path} is connected. Is the cutter plugged in and switched on?"
 msgstr ""
 
-#: extension/cutscape/transports.py:486
+#: extension/cutscape/transports.py:492
 #, python-brace-format
 msgid "More than one USB printer matches {path}: {paths}. Add the serial number to tell them apart."
 msgstr ""
 
-#: extension/cutscape/transports.py:519
+#: extension/cutscape/transports.py:525
 #, python-brace-format
 msgid "No single serial port matches {port}; found {count}."
 msgstr ""
@@ -1115,20 +1115,25 @@ msgstr ""
 msgid "Could not run lp: {error}"
 msgstr ""
 
-#: extension/cutscape/transports.py:348
+#: extension/cutscape/transports.py:354
 msgid "CutScape stopped sending. The machine may still finish the moves it has."
 msgstr ""
 
-#: extension/cutscape/transports.py:351
+#: extension/cutscape/transports.py:357
 msgid "The machine has stopped and its tool is up."
 msgstr ""
 
-#: extension/cutscape/transports.py:286
+#: extension/cutscape/transports.py:179
+#, python-brace-format
+msgid "{port} is in use. If CutScape is still cutting, wait until it's done, or stop it in its window."
+msgstr ""
+
+#: extension/cutscape/transports.py:292
 #, python-brace-format
 msgid "No reply to {command} within {seconds} s"
 msgstr ""
 
-#: extension/cutscape/transports.py:397
+#: extension/cutscape/transports.py:403
 #, python-brace-format
 msgid "{sent} of {total} bytes were sent."
 msgstr ""

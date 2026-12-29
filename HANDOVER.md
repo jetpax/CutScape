@@ -338,11 +338,18 @@ inkex path ops is the main porting cost.
   own), floats the window and takes the focus; GTK's `keep_above` didn't. Checked on
   macOS 27.3 by window order. Inkscape leaves the extension's own dialog open after
   Apply, so Add Cutter's .inx has no visible params, and `implements-custom-gui`:
-  `add_window.py` is its only window. Not yet seen from Inkscape's own menu.
+  `add_window.py` is its only window.
+- **Inkscape is frozen while an extension runs:** `Script::execute` runs its loop on a context
+  of its own, then blocks reading stdout and stderr until both close. Any window of an
+  extension's leaves Inkscape with a beachball. So what doesn't change the drawing (`APART` in
+  `cutscape_cut.py`), and every message, starts again as a program of its own (`apart.py`), on
+  a copy of the drawing, as Inkscape deletes its own. Inkscape then waits 0.3 s. It can start
+  a second cut meanwhile, so the serial port is opened with `exclusive`.
 - **CutScape's windows** (`add_window.py`, `cut_window.py`) are contents only, driven by
   their buttons in `tests/test_cutscape_windows.py`; `notify.window` shows them, and
   `notify._dark` follows Inkscape's theme. The venv has no GTK, so run those tests with
-  Inkscape's Python too.
+  Inkscape's Python too. A Python without inkex also skips `test_cutscape_extension.py`: look
+  at what was skipped.
 - **Cut's window** is for G-code on a serial port. Stop on GRBL is `!`, wait for `Hold:0`,
   Ctrl-X, then the preset's `gcode_start`, which lifts the tools; a reset while moving would
   lose the position. Tried on a stand-in only, never on a machine. The time is an estimate from
