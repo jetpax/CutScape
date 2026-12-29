@@ -415,15 +415,14 @@ tests/test_cutscape_*.py
 
 ## Where this came from
 
-CutScape is a fork of [Inkcut](https://github.com/inkcut/inkcut) by Jairus Martin
-and contributors. It rebuilds Inkcut's cutting pipeline, which covers device
-presets, the HPGL/DMPL/GP-GL/CAMM-GL/G-code languages, blade offset, overcut and
-copies, as a Qt-free Inkscape extension.
+CutScape is an Inkscape extension of its own, with its own code. The device presets
+and the way it speaks HPGL, DMPL, GP-GL, CAMM-GL I and G-code were ported from
+[Inkcut](https://github.com/inkcut/inkcut) by Jairus Martin and contributors.
 
-Inkcut's Qt application isn't part of CutScape. It's still in this repository's
-history and in [inkcut/inkcut](https://github.com/inkcut/inkcut).
+This repository started as a copy of Inkcut's, so Inkcut's application is still in
+its history. It isn't part of CutScape.
 
-Several upstream pull requests that were never merged are folded in:
+Several Inkcut pull requests that were never merged there are folded in:
 
 - Creation PCut DMPL commands (inkcut/inkcut#382 by LDP-Soft)
 - Pre-feed and flush-on-close (inkcut/inkcut#427) and the VEVOR presets
