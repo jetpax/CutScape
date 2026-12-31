@@ -99,7 +99,7 @@ To send again with the same settings, use **Extensions → Previous Extension**.
 
 <p>
   <img src="docs/images/cutscape-dialog.png" width="360" alt="The Cut tab: speed, force, passes, overcut, blade offset, order">
-  <img src="docs/images/cutscape-dialog-device.png" width="360" alt="The Device tab with the Secabo C60 II / C IV preset selected">
+  <img src="docs/images/cutscape-dialog-device.png" width="360" alt="The Device tab, set to the cutter you added">
 </p>
 
 ### What the settings do

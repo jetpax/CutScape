@@ -374,10 +374,10 @@ inkex path ops is the main porting cost.
   cutter uses (language, steps, axes) has a tab of its own, as beside a listed cutter's name it
   read as that cutter's; and the version under the tabs is fixed text, to change with
   `__version__` (a test compares them). It is also in Add Cutter's window and in a bug's
-  report. A changed `.inx` shows only after Inkscape restarts. Released as 0.7.2 (12-31) with
-  Add Cutter's window looked at and Inkscape loading the dialog without error, but the Cut
-  dialog itself not looked at as Inkscape draws it; `docs/images/cutscape-dialog-device.png`
-  is the older layout.
+  report. A changed `.inx` shows only after Inkscape restarts. Released as 0.7.2 (12-31); the
+  user's screenshots of the Device and Custom cutter tabs that day show both as meant, and
+  `docs/images/cutscape-dialog-device.png` is one of them. `cutscape-dialog.png`, the Cut tab,
+  is from October: three actions and four tabs.
 - **Cut's window** is for G-code on a serial port. Stop on GRBL is `!`, wait for `Hold:0`,
   Ctrl-X, then the preset's `gcode_start`, which lifts the tools; a reset while moving would
   lose the position. Tried on the Maker 3 (12-28) with the blade down in vinyl: still 0.4 s
