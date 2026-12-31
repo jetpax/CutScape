@@ -397,6 +397,42 @@ def test_inx_presets_match():
     assert values == [cutter.ADDED, devices.CUSTOM] + list(devices.PRESETS)
 
 
+#: What only a Custom cutter uses
+CUSTOM_ONLY = dict(protocol='gpgl', dmpl_mode=4, steps_x=7.0, steps_y=9.0,
+                   swap_xy=True, invert_x=True, invert_y=True)
+
+
+def test_custom_cutter_has_its_own_tab():
+    """ Beside a listed cutter's name, "Language: HPGL" read as that
+    cutter's, and Invert x as something it would do
+    """
+    q = '{%s}' % NS['i']
+    pages = {p.get('name'): [x.get('name') for x in p.iter(q + 'param')]
+             for p in _inx().iter(q + 'page')}
+    assert pages['custom_cutter'] == list(CUSTOM_ONLY)
+    assert pages['device'] == ['preset', 'pen', 'hpgl_newline',
+                               'hpgl_separate_z', 'gcode_z_up',
+                               'gcode_z_down']
+
+
+@pytest.mark.parametrize('name', list(devices.PRESETS))
+def test_a_listed_cutter_ignores_the_custom_tab(name):
+    plain = job.Settings(preset=name)
+    changed = job.Settings(preset=name, **CUSTOM_ONLY)
+    assert job.encode(job.plan([page(SQUARE)], 100, changed), changed) == \
+        job.encode(job.plan([page(SQUARE)], 100, plain), plain)
+
+
+def test_dialog_shows_the_installed_version():
+    """ Fixed text, as Inkscape reads the dialog once: change it with
+    __version__
+    """
+    import cutscape
+    labels = _inx().findall('i:label', NS)
+    assert [x.text for x in labels] == ['CutScape ' + cutscape.__version__]
+    assert labels[0].get('translatable') == 'no'
+
+
 def test_add_cutter_has_no_dialog_of_inkscapes():
     """ Inkscape would leave it open behind CutScape's own window """
     root = ET.parse('extension/cutscape_add.inx').getroot()

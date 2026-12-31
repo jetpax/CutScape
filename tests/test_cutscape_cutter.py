@@ -554,6 +554,19 @@ def test_unreadable_settings(cutter_config):
     assert cutter.load() is None
 
 
+def test_describe_the_added_cutter(monkeypatch):
+    monkeypatch.delenv('LANGUAGE', raising=False)
+    assert cutter.describe() == ''
+    cutter.save(dict(model='custom', transport='printer', printer='Cutter'))
+    assert cutter.describe() == (
+        'Your cutter is added, connected through the printer queue Cutter. '
+        'Adding another replaces it.')
+    cutter.save(dict(model=SECABO, transport='device', device='usb:1:2'))
+    assert cutter.describe().startswith(
+        'Your Secabo C60 II / C IV is added, connected through USB, as '
+        'usb:1:2.')
+
+
 def test_config_path(monkeypatch):
     monkeypatch.delenv('CUTSCAPE_CONFIG')
     monkeypatch.setattr(cutter.sys, 'platform', 'linux')

@@ -421,6 +421,26 @@ def _describe(conn):
     return _("the printer queue {queue}").format(queue=conn['printer'])
 
 
+def _name(model):
+    return model if model != devices.CUSTOM else _("cutter")
+
+
+def describe():
+    """ Which cutter "The cutter you added" is, in a sentence, or '' without
+    one. Cut's own dialog can't say: Inkscape reads its text once, when it
+    starts.
+    """
+    saved = load()
+    if not saved:
+        return ''
+    return _("Your {model} is added, connected through {connection}. Adding "
+             "another replaces it.").format(
+        model=_name(saved.get('model', devices.CUSTOM)),
+        #: A file from an older version, or edited by hand, may lack some
+        connection=_describe(dict(dict(printer='', device='', port=''),
+                                  **saved)))
+
+
 def add(model, address='', sysfs=None):
     """ Find the cutter, set up its connection and remember it with its
     model. Returns (a message for the user, whether it is ready to use).
@@ -461,9 +481,8 @@ def add(model, address='', sysfs=None):
         cutter[DEPTHS] = old[DEPTHS]
     save(cutter)
 
-    name = model if model != devices.CUSTOM else _("cutter")
     lines = [_("Added your {model}, connected through {connection}.").format(
-        model=name, connection=_describe(conn))]
+        model=_name(model), connection=_describe(conn))]
     if c['label']:
         lines[0] += ' ' + _("It calls itself {device}.").format(
             device=c['label'])
@@ -473,8 +492,8 @@ def add(model, address='', sysfs=None):
     else:
         lines += notes
     if model == devices.CUSTOM:
-        lines.append(_("Set its language and steps per mm on Cut's Device "
-                       "tab."))
+        lines.append(_("Set its language and steps per mm on Cut's Custom "
+                       "cutter tab."))
     lines += _usual(preset)
     if ready:
         lines.append(_("To check it, open Extensions > CutScape > Cut, "

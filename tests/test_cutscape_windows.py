@@ -88,6 +88,23 @@ def test_the_cutter_you_have_is_chosen(add):
     assert window.go.get_sensitive()
 
 
+def test_add_says_which_cutter_is_added(add):
+    """ Cut's dialog can only call it "The cutter you added" """
+    window, calls, closed = add([])
+    assert window.have.get_text() == ''
+    cutter.save(dict(model=VINYL, transport='serial', port='usb:1:2'))
+    window, calls, closed = add([])
+    assert window.have.get_text() == (
+        'Your Cricut Maker 3 vinyl (CutCutGo) is added, connected through '
+        'the serial port usb:1:2. Adding another replaces it.')
+
+
+def test_add_shows_the_version(add):
+    import cutscape
+    window, calls, closed = add([])
+    assert window.version.get_text() == 'CutScape ' + cutscape.__version__
+
+
 def test_not_found_can_be_tried_again(add):
     window, calls, closed = add([cutter.CutterError('No cutter found'),
                                  ('Unplug it once', False)])

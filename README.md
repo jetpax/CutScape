@@ -117,9 +117,10 @@ To send again with the same settings, use **Extensions → Previous Extension**.
 | | Copies, Weed line | Repeat the job across the material, and draw a box around it for weeding. |
 | | Pre-feed | Pull the job's length of material through and back first, so a roll tracks straight. |
 | | Feed past the job | Where the head parks when it's done. 0 returns it to the origin. |
-| Device | Cutter | *The cutter you added*, a preset for your model, or *Custom* to set the command language (HPGL, DMPL, GP-GL, CAMM-GL, G-code), resolution and axes yourself. |
+| Device | Cutter | *The cutter you added*, a preset for your model, or *Custom*. Add Cutter shows which cutter you added. |
 | | G-code: Z for travel, Z for cutting | The tool lifts to the first between cuts and lowers to the second to cut. Make them the same to send no Z moves. See [Desktop CNC machines](#desktop-cnc-machines-grbl). |
 | Connection | Send through | *The cutter you added*, a printer queue, a device file, a serial port, or a file to check the output. |
+| Custom cutter | Language, Steps per mm, Swap and Invert | For a cutter that isn't listed: its command language (HPGL, DMPL, GP-GL, CAMM-GL, G-code), resolution and axes. Used only with *Custom* chosen on the Device tab. |
 
 ## Languages
 
@@ -278,7 +279,7 @@ happens.
 
 A desktop CNC with a drag knife or a pen in the spindle clamp can cut too.
 Choose the **CNC 3018 (GRBL)** preset (300 × 180 mm), or *Custom* with
-**G-code** for another GRBL machine.
+**G-code** on the Custom cutter tab for another GRBL machine.
 
 - **Set a speed** on the Cut tab: GRBL won't cut without a feed rate.
   1 cm/s is 600 mm/min.

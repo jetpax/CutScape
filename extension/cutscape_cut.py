@@ -19,8 +19,8 @@ import inkex  # noqa: E402
 warnings.simplefilter('ignore')
 
 from cutscape import (  # noqa: E402
-    add_window, align, align_window, apart, cut_window, cutter, devices,
-    document, job, marks, notify, preview, protocols, transports)
+    __version__, add_window, align, align_window, apart, cut_window, cutter,
+    devices, document, job, marks, notify, preview, protocols, transports)
 from cutscape.i18n import _  # noqa: E402
 
 CONNECTION = dict(transport=cutter.ADDED, printer='', device='/dev/usb/lp0',
@@ -91,7 +91,7 @@ class CutScape(inkex.EffectExtension):
         except Exception:
             text = _("Something went wrong inside CutScape. Please report it "
                      "at {url} with this:").format(url=ISSUES) + '\n\n' + \
-                traceback.format_exc()
+                'CutScape %s\n' % __version__ + traceback.format_exc()
             if not apart.show(text, kind=notify.WARNING, report=True):
                 raise
 
@@ -191,10 +191,16 @@ class CutScape(inkex.EffectExtension):
             transports.WAKE_DELAY, send, after)
 
     def send(self, data, **options):
+        """ Returns where it went, in words """
         o = self.options
-        return transports.send(
+        where = transports.send(
             data, o.transport, printer=o.printer, device=o.device, port=o.port,
             baud=o.baud, flow=o.flow, file=o.file, **options)
+        #: Name the cutter: Cut's dialog only called it "The cutter you added"
+        if o.transport != 'file' and o.preset in devices.PRESETS:
+            return _("your {model} ({where})").format(
+                model=o.preset, where=where)
+        return where
 
     def add_marks(self):
         fits = marks.add(self.svg, list(self.options.ids or []) or None,

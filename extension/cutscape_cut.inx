@@ -46,7 +46,7 @@
     <page name="device" gui-text="Device">
       <param name="preset" type="optiongroup" appearance="combo" gui-text="Cutter:">
         <option value="added">The cutter you added</option>
-        <option value="custom">Custom (settings below)</option>
+        <option value="custom">Custom (set up on the Custom cutter tab)</option>
         <option translatable="no" value="ANAgraph AE-70e">ANAgraph AE-70e</option>
         <option translatable="no" value="CNC 3018 (GRBL)">CNC 3018 (GRBL)</option>
         <option translatable="no" value="Creation PCut CT-630">Creation PCut CT-630</option>
@@ -93,28 +93,6 @@
         <option translatable="no" value="VEVOR Smart 1">VEVOR Smart 1</option>
         <option translatable="no" value="Vision VE-810 engraver">Vision VE-810 engraver</option>
       </param>
-      <label>With a cutter chosen, only Tool and the HPGL and G-code options below apply.</label>
-      <param name="protocol" type="optiongroup" appearance="combo" gui-text="Language:">
-        <option translatable="no" value="hpgl">HPGL</option>
-        <option translatable="no" value="dmpl">DMPL</option>
-        <option translatable="no" value="gpgl">GP-GL (Graphtec, Silhouette)</option>
-        <option translatable="no" value="camm-gl1">CAMM-GL I (Roland)</option>
-        <option translatable="no" value="gcode">G-code</option>
-      </param>
-      <param name="dmpl_mode" type="optiongroup" appearance="combo" gui-text="DMPL dialect:">
-        <option translatable="no" value="1">1: ;:HAEC1 (0.001 in)</option>
-        <option translatable="no" value="2">2: ;:ECN A L0 (0.025 mm)</option>
-        <option translatable="no" value="3">3: ;:H A L0</option>
-        <option translatable="no" value="4">4: ;:H A L0</option>
-        <option translatable="no" value="6">6: IN;PA;</option>
-        <option translatable="no" value="7">7: Creation PCut</option>
-      </param>
-      <param name="steps_x" type="float" min="0" max="1000" precision="3" gui-text="Steps per mm, x:" gui-description="0 uses the language's default: 40 for HPGL/DMPL, 20 for GP-GL">0</param>
-      <param name="steps_y" type="float" min="0" max="1000" precision="3" gui-text="Steps per mm, y:" gui-description="0 uses the same as x">0</param>
-      <param name="swap_xy" type="bool" gui-text="Swap axes">false</param>
-      <param name="invert_x" type="bool" gui-text="Invert x">false</param>
-      <param name="invert_y" type="bool" gui-text="Invert y">false</param>
-      <separator/>
       <param name="pen" type="int" min="0" max="99" gui-text="Tool:" gui-description="Pen or tool number; 0 sends none">1</param>
       <param name="hpgl_newline" type="bool" gui-text="HPGL: newline after each command">false</param>
       <param name="hpgl_separate_z" type="bool" gui-text="HPGL: separate pen up/down from moves">false</param>
@@ -149,7 +127,31 @@
       </param>
       <param name="file" type="path" mode="file_new" filetypes="plt,hpgl,dmpl,gcode,nc,txt" gui-text="File:">~/cutscape.plt</param>
     </page>
+    <page name="custom_cutter" gui-text="Custom cutter">
+      <label>Only for a cutter that isn't listed: choose Custom on the Device tab.</label>
+      <param name="protocol" type="optiongroup" appearance="combo" gui-text="Language:">
+        <option translatable="no" value="hpgl">HPGL</option>
+        <option translatable="no" value="dmpl">DMPL</option>
+        <option translatable="no" value="gpgl">GP-GL (Graphtec, Silhouette)</option>
+        <option translatable="no" value="camm-gl1">CAMM-GL I (Roland)</option>
+        <option translatable="no" value="gcode">G-code</option>
+      </param>
+      <param name="dmpl_mode" type="optiongroup" appearance="combo" gui-text="DMPL dialect:">
+        <option translatable="no" value="1">1: ;:HAEC1 (0.001 in)</option>
+        <option translatable="no" value="2">2: ;:ECN A L0 (0.025 mm)</option>
+        <option translatable="no" value="3">3: ;:H A L0</option>
+        <option translatable="no" value="4">4: ;:H A L0</option>
+        <option translatable="no" value="6">6: IN;PA;</option>
+        <option translatable="no" value="7">7: Creation PCut</option>
+      </param>
+      <param name="steps_x" type="float" min="0" max="1000" precision="3" gui-text="Steps per mm, x:" gui-description="0 uses the language's default: 40 for HPGL/DMPL, 20 for GP-GL">0</param>
+      <param name="steps_y" type="float" min="0" max="1000" precision="3" gui-text="Steps per mm, y:" gui-description="0 uses the same as x">0</param>
+      <param name="swap_xy" type="bool" gui-text="Swap axes">false</param>
+      <param name="invert_x" type="bool" gui-text="Invert x">false</param>
+      <param name="invert_y" type="bool" gui-text="Invert y">false</param>
+    </page>
   </param>
+  <label translatable="no">CutScape 0.7.2</label>
   <effect needs-live-preview="false">
     <object-type>all</object-type>
     <icon>cutscape_cut.svg</icon>

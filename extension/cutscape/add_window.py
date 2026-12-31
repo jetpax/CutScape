@@ -3,7 +3,7 @@ Add Cutter's window: choose the model, and see in the same place whether the
 cutter was found. Inkscape would keep a dialog of its own open after Apply,
 so the menu entry has none (implements-custom-gui in the .inx).
 """
-from . import cutter, devices, notify, printers, transports
+from . import __version__, cutter, devices, notify, printers, transports
 from .i18n import _
 
 #: What CutScape can explain; anything else is a bug, and goes to effect()
@@ -33,6 +33,10 @@ class Window(object):
         box.pack_start(self.heading, False, False, 0)
 
         self.form = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        #: Which one "The cutter you added" is, as Cut's dialog can't say
+        self.have = notify.paragraph(Gtk, cutter.describe())
+        if self.have.get_text():
+            self.form.pack_start(self.have, False, False, 0)
         self.form.pack_start(notify.paragraph(Gtk, _(
             "Plug it in, switch it on and choose its model.")),
             False, False, 0)
@@ -44,7 +48,7 @@ class Window(object):
         for model in list(devices.PRESETS) + [devices.CUSTOM]:
             row = Gtk.ListBoxRow()
             row.model = model
-            row.text = _("Not listed (set it up on Cut's Device tab)") \
+            row.text = _("Not listed (set it up on Cut's Custom cutter tab)") \
                 if model == devices.CUSTOM else model
             row.add(Gtk.Label(label=row.text, xalign=0, margin=6))
             self.models.add(row)
@@ -74,6 +78,9 @@ class Window(object):
         box.pack_start(self.message, False, False, 0)
 
         row = Gtk.Box(spacing=8)
+        self.version = Gtk.Label(label='CutScape ' + __version__)
+        self.version.get_style_context().add_class('dim-label')
+        row.pack_start(self.version, False, False, 0)
         self.spinner = Gtk.Spinner()
         row.pack_start(self.spinner, False, False, 0)
         self.go = Gtk.Button(label=_("Add"))

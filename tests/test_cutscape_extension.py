@@ -138,6 +138,23 @@ def test_send_to_the_added_cutter(tmp_path):
     assert dev.read_bytes().startswith(b';:')
 
 
+def test_sent_says_which_cutter(tmp_path, window):
+    """ Cut's dialog can only call it "The cutter you added" """
+    from cutscape import cutter
+    dev = tmp_path / 'lp0'
+    dev.write_bytes(b'')
+    cutter.save(dict(model='Summa D760', transport='device',
+                     device=str(dev), printer='', port=''))
+    run(tmp_path, '--action=send', '--id=star', '--preset=added',
+        '--transport=added')
+    assert window[0][0].endswith(' to your Summa D760 (%s).' % dev)
+    #: A file isn't the cutter
+    plt = tmp_path / 'job.plt'
+    run(tmp_path, '--action=send', '--id=star', '--preset=added',
+        '--transport=file', '--file=%s' % plt)
+    assert window[1][0].endswith(' to %s.' % plt)
+
+
 def test_send_without_an_added_cutter(tmp_path, capsys):
     with pytest.raises(SystemExit):
         run(tmp_path, '--action=send', '--id=star', '--transport=added')
@@ -462,6 +479,14 @@ def test_a_bug_goes_in_the_window(tmp_path, window, monkeypatch):
     assert 'github.com/jetpax/CutScape/issues' in text
     assert 'RuntimeError: boom' in text
     assert kw['report'] and kw['kind'] == 'warning'
+
+
+def test_a_bug_report_names_the_version(tmp_path, window, monkeypatch):
+    import cutscape
+    from cutscape import job
+    monkeypatch.setattr(job, 'plan', lambda *a: 1 / 0)
+    run(tmp_path, '--action=preview', '--id=star')
+    assert '\n\nCutScape %s\nTraceback' % cutscape.__version__ in window[0][0]
 
 
 def test_with_no_window_a_bug_is_still_raised(tmp_path, monkeypatch):

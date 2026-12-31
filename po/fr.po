@@ -8,7 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: extension/cutscape_add.inx
-#: extension/cutscape/add_window.py:171
+#: extension/cutscape/add_window.py:178
 msgid "Add Cutter"
 msgstr "Ajouter une découpeuse"
 
@@ -232,48 +232,8 @@ msgid "The cutter you added"
 msgstr "La découpeuse ajoutée"
 
 #: extension/cutscape_cut.inx
-msgid "Custom (settings below)"
-msgstr "Personnalisée (réglages ci-dessous)"
-
-#: extension/cutscape_cut.inx
-msgid "With a cutter chosen, only Tool and the HPGL and G-code options below apply."
-msgstr "Avec une découpeuse choisie, seuls l’outil et les options HPGL et G-code ci-dessous s’appliquent."
-
-#: extension/cutscape_cut.inx
-msgid "Language:"
-msgstr "Langage :"
-
-#: extension/cutscape_cut.inx
-msgid "DMPL dialect:"
-msgstr "Dialecte DMPL :"
-
-#: extension/cutscape_cut.inx
-msgid "Steps per mm, x:"
-msgstr "Pas par mm, x :"
-
-#: extension/cutscape_cut.inx
-msgid "0 uses the language's default: 40 for HPGL/DMPL, 20 for GP-GL"
-msgstr "0 utilise la valeur par défaut du langage : 40 pour HPGL/DMPL, 20 pour GP-GL"
-
-#: extension/cutscape_cut.inx
-msgid "Steps per mm, y:"
-msgstr "Pas par mm, y :"
-
-#: extension/cutscape_cut.inx
-msgid "0 uses the same as x"
-msgstr "0 reprend la valeur de x"
-
-#: extension/cutscape_cut.inx
-msgid "Swap axes"
-msgstr "Permuter les axes"
-
-#: extension/cutscape_cut.inx
-msgid "Invert x"
-msgstr "Inverser x"
-
-#: extension/cutscape_cut.inx
-msgid "Invert y"
-msgstr "Inverser y"
+msgid "Custom (set up on the Custom cutter tab)"
+msgstr "Personnalisée (à régler dans l’onglet Découpeuse personnalisée)"
 
 #: extension/cutscape_cut.inx
 msgid "Tool:"
@@ -384,18 +344,62 @@ msgid "File:"
 msgstr "Fichier :"
 
 #: extension/cutscape_cut.inx
+msgid "Custom cutter"
+msgstr "Découpeuse personnalisée"
+
+#: extension/cutscape_cut.inx
+msgid "Only for a cutter that isn't listed: choose Custom on the Device tab."
+msgstr "Seulement pour une découpeuse absente de la liste : choisissez Personnalisée dans l’onglet Machine."
+
+#: extension/cutscape_cut.inx
+msgid "Language:"
+msgstr "Langage :"
+
+#: extension/cutscape_cut.inx
+msgid "DMPL dialect:"
+msgstr "Dialecte DMPL :"
+
+#: extension/cutscape_cut.inx
+msgid "Steps per mm, x:"
+msgstr "Pas par mm, x :"
+
+#: extension/cutscape_cut.inx
+msgid "0 uses the language's default: 40 for HPGL/DMPL, 20 for GP-GL"
+msgstr "0 utilise la valeur par défaut du langage : 40 pour HPGL/DMPL, 20 pour GP-GL"
+
+#: extension/cutscape_cut.inx
+msgid "Steps per mm, y:"
+msgstr "Pas par mm, y :"
+
+#: extension/cutscape_cut.inx
+msgid "0 uses the same as x"
+msgstr "0 reprend la valeur de x"
+
+#: extension/cutscape_cut.inx
+msgid "Swap axes"
+msgstr "Permuter les axes"
+
+#: extension/cutscape_cut.inx
+msgid "Invert x"
+msgstr "Inverser x"
+
+#: extension/cutscape_cut.inx
+msgid "Invert y"
+msgstr "Inverser y"
+
+#: extension/cutscape_cut.inx
 msgid "Preview or cut the selection on a vinyl cutter or plotter"
 msgstr "Prévisualiser ou découper la sélection sur une découpeuse vinyle ou un traceur"
 
-#: extension/cutscape_cut.py:202
+#: extension/cutscape_cut.py:208
 msgid "Added four crop marks, and moved the lines to cut to a hidden layer so they don't print."
 msgstr "Quatre repères de coupe ajoutés, et les lignes à découper déplacées sur un calque masqué pour qu’elles ne s’impriment pas."
 
-#: extension/cutscape_cut.py:209
+#: extension/cutscape_cut.py:215
 msgid "Next, print it at 100%, with no \"fit to page\". Put the sheet in the cutter and set the cutter's origin just outside the marks, at the corner where the cutter starts, so the head can reach all four. Then open Extensions > CutScape > Cut, choose Line up with printed crop marks and cut, and click Apply."
 msgstr "Ensuite, imprimez à 100 %, sans « ajuster à la page ». Placez la feuille dans la découpeuse et réglez son origine juste à l’extérieur des repères, au coin où la découpeuse démarre, pour que la tête puisse atteindre les quatre. Puis ouvrez Extensions > CutScape > Découpe, choisissez d’aligner sur les repères imprimés et de découper, et cliquez sur Appliquer."
 
-#: extension/cutscape_cut.py:205
+#: extension/cutscape_cut.py:211
 msgid "The marks don't all fit on the page, leaving room for the printer's margin. Put them closer to the design, or make the page bigger or the design smaller, and add them again."
 msgstr "Les repères ne tiennent pas tous sur la page en laissant la place pour la marge de l’imprimante. Rapprochez-les du dessin, agrandissez la page ou réduisez le dessin, puis ajoutez-les à nouveau."
 
@@ -414,12 +418,17 @@ msgstr "Mesurez-le : s'il ne fait pas {size:.0f} mm, les pas par mm de la décou
 msgid "{width:.0f} × {height:.0f} mm"
 msgstr "{width:.0f} × {height:.0f} mm"
 
-#: extension/cutscape_cut.py:239
+#: extension/cutscape_cut.py:201
+#, python-brace-format
+msgid "your {model} ({where})"
+msgstr "votre {model} ({where})"
+
+#: extension/cutscape_cut.py:245
 #, python-brace-format
 msgid "Sent {metres:.2f} m of cuts, lined up with the printed sheet, to {where}."
 msgstr "{metres:.2f} m de découpe, alignés sur la feuille imprimée, envoyés à {where}."
 
-#: extension/cutscape_cut.py:256
+#: extension/cutscape_cut.py:262
 #, python-brace-format
 msgid "Laser calibrated. It points {x:+.2f} mm along X and {y:+.2f} mm along Y from the blade, and CutScape will remember that."
 msgstr "Laser calibré. Il pointe à {x:+.2f} mm en X et {y:+.2f} mm en Y de la lame, et CutScape s’en souviendra."
@@ -466,55 +475,55 @@ msgstr "Oublier la découpeuse ajoutée"
 msgid "Which cutter do you have?"
 msgstr "Quelle est votre découpeuse ?"
 
-#: extension/cutscape/add_window.py:36
+#: extension/cutscape/add_window.py:40
 msgid "Plug it in, switch it on and choose its model."
 msgstr "Branchez-la, allumez-la et choisissez son modèle."
 
-#: extension/cutscape/add_window.py:39
+#: extension/cutscape/add_window.py:43
 msgid "Search"
 msgstr "Rechercher"
 
-#: extension/cutscape/add_window.py:47
-msgid "Not listed (set it up on Cut's Device tab)"
-msgstr "Absent de la liste (à régler dans l’onglet Machine de Découpe)"
+#: extension/cutscape/add_window.py:51
+msgid "Not listed (set it up on Cut's Custom cutter tab)"
+msgstr "Absent de la liste (à régler dans l’onglet Découpeuse personnalisée de Découpe)"
 
-#: extension/cutscape/add_window.py:63
+#: extension/cutscape/add_window.py:67
 msgid "Address, if it's connected another way"
 msgstr "Adresse, si elle est connectée autrement"
 
-#: extension/cutscape/add_window.py:65
+#: extension/cutscape/add_window.py:69
 msgid "Printer queue, serial port, device file or usb:… id"
 msgstr "File d'impression, port série, fichier de périphérique ou identifiant usb:…"
 
-#: extension/cutscape/add_window.py:79
+#: extension/cutscape/add_window.py:86
 msgid "Add"
 msgstr "Ajouter"
 
-#: extension/cutscape/add_window.py:82
+#: extension/cutscape/add_window.py:89
 #: extension/cutscape/align_window.py:97
 #: extension/cutscape/cut_window.py:91
 msgid "Cancel"
 msgstr "Annuler"
 
-#: extension/cutscape/add_window.py:142
+#: extension/cutscape/add_window.py:149
 msgid "More than one possible cutter is connected. Choose yours from the list, then click Add again."
 msgstr "Plusieurs découpeuses possibles sont connectées. Choisissez la vôtre dans la liste, puis cliquez de nouveau sur Ajouter."
 
-#: extension/cutscape/add_window.py:148
+#: extension/cutscape/add_window.py:155
 msgid "Try again"
 msgstr "Réessayer"
 
-#: extension/cutscape/add_window.py:160
+#: extension/cutscape/add_window.py:167
 #: extension/cutscape/cut_window.py:160
 #: extension/cutscape/cut_window.py:178
 msgid "Done"
 msgstr "Terminé"
 
-#: extension/cutscape/add_window.py:157
+#: extension/cutscape/add_window.py:164
 msgid "Your cutter is ready"
 msgstr "Votre découpeuse est prête"
 
-#: extension/cutscape/add_window.py:158
+#: extension/cutscape/add_window.py:165
 msgid "One more step"
 msgstr "Encore une étape"
 
@@ -663,7 +672,7 @@ msgid "Cutting vinyl"
 msgstr "Découper du vinyle"
 
 #: extension/cutscape/cut_window.py:196
-#: extension/cutscape/cutter.py:464
+#: extension/cutscape/cutter.py:425
 msgid "cutter"
 msgstr "découpeuse"
 
@@ -744,11 +753,11 @@ msgstr "Vérifiez que l'outil est relevé et la machine immobile avant d'y mettr
 msgid "{what}, cut in {time}."
 msgstr "{what}, découpé en {time}."
 
-#: extension/cutscape/cutter.py:507
+#: extension/cutscape/cutter.py:526
 msgid "No cutter has been added."
 msgstr "Aucune découpeuse n’a été ajoutée."
 
-#: extension/cutscape/cutter.py:508
+#: extension/cutscape/cutter.py:527
 msgid "Removed the cutter you added."
 msgstr "La découpeuse ajoutée a été retirée."
 
@@ -774,15 +783,20 @@ msgstr "Réglez son débit et son contrôle de flux dans l’onglet Connexion de
 msgid "the printer queue {queue}"
 msgstr "la file d’impression {queue}"
 
-#: extension/cutscape/cutter.py:476
-msgid "Set its language and steps per mm on Cut's Device tab."
-msgstr "Réglez son langage et ses pas par mm dans l’onglet Machine de Découpe."
+#: extension/cutscape/cutter.py:436
+#, python-brace-format
+msgid "Your {model} is added, connected through {connection}. Adding another replaces it."
+msgstr "Votre {model} est ajoutée, connectée via {connection}. En ajouter une autre la remplace."
 
-#: extension/cutscape/cutter.py:480
+#: extension/cutscape/cutter.py:495
+msgid "Set its language and steps per mm on Cut's Custom cutter tab."
+msgstr "Réglez son langage et ses pas par mm dans l’onglet Découpeuse personnalisée de Découpe."
+
+#: extension/cutscape/cutter.py:499
 msgid "To check it, open Extensions > CutScape > Cut, choose Send a 50 mm test square and click Apply."
 msgstr "Pour la vérifier, ouvrez Extensions > CutScape > Découpe et envoyez un carré test de 50 mm."
 
-#: extension/cutscape/cutter.py:489
+#: extension/cutscape/cutter.py:508
 msgid "Cut knows its speed and blade offset: leave both at 0 to use them."
 msgstr "CutScape connaît sa vitesse et son décalage de lame : laissez les deux à 0 pour les utiliser."
 
@@ -820,7 +834,7 @@ msgstr "USB, sous {device}"
 msgid "the serial port {port}"
 msgstr "le port série {port}"
 
-#: extension/cutscape/cutter.py:465
+#: extension/cutscape/cutter.py:484
 #, python-brace-format
 msgid "Added your {model}, connected through {connection}."
 msgstr "Votre {model} est ajoutée, connectée via {connection}."
@@ -834,17 +848,17 @@ msgstr "Pour l’autoriser : sudo usermod -aG lpadmin $USER, puis déconnectez-
 msgid "CutScape doesn't know {address}. Enter the name of a printer queue, a usb://… address, a USB id such as usb:0483:5750, a device file or a serial port."
 msgstr "CutScape ne connaît pas {address}. Saisissez le nom d’une file d’impression, une adresse usb://…, un identifiant USB comme usb:0483:5750, un fichier de périphérique ou un port série."
 
-#: extension/cutscape/cutter.py:468
+#: extension/cutscape/cutter.py:487
 #, python-brace-format
 msgid "It calls itself {device}."
 msgstr "Elle se présente comme {device}."
 
-#: extension/cutscape/cutter.py:495
+#: extension/cutscape/cutter.py:514
 #, python-brace-format
 msgid "It's usually listed with force {force} and speed {speed}."
 msgstr "Elle est généralement indiquée avec une force de {force} et une vitesse de {speed}."
 
-#: extension/cutscape/cutter.py:516
+#: extension/cutscape/cutter.py:535
 #, python-brace-format
 msgid "Removed its printer queue {queue}."
 msgstr "Sa file d’impression {queue} a été supprimée."
@@ -873,11 +887,11 @@ msgstr "Sa file d’impression {queue} était arrêtée : elle a été relancé
 msgid "Its printer queue {queue} had stopped: restarted it."
 msgstr "Sa file d’impression {queue} était arrêtée : elle a été relancée."
 
-#: extension/cutscape/cutter.py:445
+#: extension/cutscape/cutter.py:465
 msgid "More than one possible cutter is connected. Enter the address of yours in the Address field and click Apply again:"
 msgstr "Plusieurs découpeuses possibles sont connectées. Saisissez l’adresse de la vôtre dans le champ Adresse et cliquez de nouveau sur Appliquer :"
 
-#: extension/cutscape/cutter.py:492
+#: extension/cutscape/cutter.py:511
 #, python-brace-format
 msgid "Its usual blade offset is {offset:g} mm."
 msgstr "Son décalage de lame habituel est de {offset:g} mm."

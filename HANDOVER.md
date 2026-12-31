@@ -163,9 +163,11 @@ inkex path ops is the main porting cost.
   [v0.6.3](https://github.com/jetpax/CutScape/releases/tag/v0.6.3) (presets for Cricut machines running
   FreeExpression or CutCutGo),
   [v0.7.0](https://github.com/jetpax/CutScape/releases/tag/v0.7.0) (Cricut Maker 3, Add Cutter in one
-  window, the cutting window with Stop, windows apart from Inkscape) and
+  window, the cutting window with Stop, windows apart from Inkscape),
   [v0.7.1](https://github.com/jetpax/CutScape/releases/tag/v0.7.1) (remembered printer queue, crop mark
-  distance, a warning when lining up runs past the origin).
+  distance, a warning when lining up runs past the origin) and
+  [v0.7.2](https://github.com/jetpax/CutScape/releases/tag/v0.7.2) (which cutter is added, a Custom
+  cutter tab, the version shown).
   The Extensions > CutScape
   submenu has five entries, each an .inx running `cutscape_cut.py`: Cut…
   passes its "Apply will" choice as `--action` (preview, send, test
@@ -366,6 +368,16 @@ inkex path ops is the main porting cost.
   `notify._dark` follows Inkscape's theme. The venv has no GTK, so run those tests with
   Inkscape's Python too. A Python without inkex also skips `test_cutscape_extension.py`: look
   at what was skipped.
+- **Cut's dialog is Inkscape's, read once when Inkscape starts,** so it can't name the cutter
+  you added, hide a row or show a number that changes. So Add Cutter's window and the "Sent …"
+  message name the cutter (`cutter.describe`, `send` in `cutscape_cut.py`); what only a Custom
+  cutter uses (language, steps, axes) has a tab of its own, as beside a listed cutter's name it
+  read as that cutter's; and the version under the tabs is fixed text, to change with
+  `__version__` (a test compares them). It is also in Add Cutter's window and in a bug's
+  report. A changed `.inx` shows only after Inkscape restarts. Released as 0.7.2 (12-31) with
+  Add Cutter's window looked at and Inkscape loading the dialog without error, but the Cut
+  dialog itself not looked at as Inkscape draws it; `docs/images/cutscape-dialog-device.png`
+  is the older layout.
 - **Cut's window** is for G-code on a serial port. Stop on GRBL is `!`, wait for `Hold:0`,
   Ctrl-X, then the preset's `gcode_start`, which lifts the tools; a reset while moving would
   lose the position. Tried on the Maker 3 (12-28) with the blade down in vinyl: still 0.4 s

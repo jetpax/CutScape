@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: extension/cutscape_add.inx
-#: extension/cutscape/add_window.py:171
+#: extension/cutscape/add_window.py:178
 msgid "Add Cutter"
 msgstr ""
 
@@ -230,47 +230,7 @@ msgid "The cutter you added"
 msgstr ""
 
 #: extension/cutscape_cut.inx
-msgid "Custom (settings below)"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "With a cutter chosen, only Tool and the HPGL and G-code options below apply."
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "Language:"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "DMPL dialect:"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "Steps per mm, x:"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "0 uses the language's default: 40 for HPGL/DMPL, 20 for GP-GL"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "Steps per mm, y:"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "0 uses the same as x"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "Swap axes"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "Invert x"
-msgstr ""
-
-#: extension/cutscape_cut.inx
-msgid "Invert y"
+msgid "Custom (set up on the Custom cutter tab)"
 msgstr ""
 
 #: extension/cutscape_cut.inx
@@ -382,18 +342,62 @@ msgid "File:"
 msgstr ""
 
 #: extension/cutscape_cut.inx
+msgid "Custom cutter"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "Only for a cutter that isn't listed: choose Custom on the Device tab."
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "Language:"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "DMPL dialect:"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "Steps per mm, x:"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "0 uses the language's default: 40 for HPGL/DMPL, 20 for GP-GL"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "Steps per mm, y:"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "0 uses the same as x"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "Swap axes"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "Invert x"
+msgstr ""
+
+#: extension/cutscape_cut.inx
+msgid "Invert y"
+msgstr ""
+
+#: extension/cutscape_cut.inx
 msgid "Preview or cut the selection on a vinyl cutter or plotter"
 msgstr ""
 
-#: extension/cutscape_cut.py:202
+#: extension/cutscape_cut.py:208
 msgid "Added four crop marks, and moved the lines to cut to a hidden layer so they don't print."
 msgstr ""
 
-#: extension/cutscape_cut.py:209
+#: extension/cutscape_cut.py:215
 msgid "Next, print it at 100%, with no \"fit to page\". Put the sheet in the cutter and set the cutter's origin just outside the marks, at the corner where the cutter starts, so the head can reach all four. Then open Extensions > CutScape > Cut, choose Line up with printed crop marks and cut, and click Apply."
 msgstr ""
 
-#: extension/cutscape_cut.py:205
+#: extension/cutscape_cut.py:211
 msgid "The marks don't all fit on the page, leaving room for the printer's margin. Put them closer to the design, or make the page bigger or the design smaller, and add them again."
 msgstr ""
 
@@ -412,12 +416,17 @@ msgstr ""
 msgid "{width:.0f} × {height:.0f} mm"
 msgstr ""
 
-#: extension/cutscape_cut.py:239
+#: extension/cutscape_cut.py:201
+#, python-brace-format
+msgid "your {model} ({where})"
+msgstr ""
+
+#: extension/cutscape_cut.py:245
 #, python-brace-format
 msgid "Sent {metres:.2f} m of cuts, lined up with the printed sheet, to {where}."
 msgstr ""
 
-#: extension/cutscape_cut.py:256
+#: extension/cutscape_cut.py:262
 #, python-brace-format
 msgid "Laser calibrated. It points {x:+.2f} mm along X and {y:+.2f} mm along Y from the blade, and CutScape will remember that."
 msgstr ""
@@ -464,55 +473,55 @@ msgstr ""
 msgid "Which cutter do you have?"
 msgstr ""
 
-#: extension/cutscape/add_window.py:36
+#: extension/cutscape/add_window.py:40
 msgid "Plug it in, switch it on and choose its model."
 msgstr ""
 
-#: extension/cutscape/add_window.py:39
+#: extension/cutscape/add_window.py:43
 msgid "Search"
 msgstr ""
 
-#: extension/cutscape/add_window.py:47
-msgid "Not listed (set it up on Cut's Device tab)"
+#: extension/cutscape/add_window.py:51
+msgid "Not listed (set it up on Cut's Custom cutter tab)"
 msgstr ""
 
-#: extension/cutscape/add_window.py:63
+#: extension/cutscape/add_window.py:67
 msgid "Address, if it's connected another way"
 msgstr ""
 
-#: extension/cutscape/add_window.py:65
+#: extension/cutscape/add_window.py:69
 msgid "Printer queue, serial port, device file or usb:… id"
 msgstr ""
 
-#: extension/cutscape/add_window.py:79
+#: extension/cutscape/add_window.py:86
 msgid "Add"
 msgstr ""
 
-#: extension/cutscape/add_window.py:82
+#: extension/cutscape/add_window.py:89
 #: extension/cutscape/align_window.py:97
 #: extension/cutscape/cut_window.py:91
 msgid "Cancel"
 msgstr ""
 
-#: extension/cutscape/add_window.py:142
+#: extension/cutscape/add_window.py:149
 msgid "More than one possible cutter is connected. Choose yours from the list, then click Add again."
 msgstr ""
 
-#: extension/cutscape/add_window.py:148
+#: extension/cutscape/add_window.py:155
 msgid "Try again"
 msgstr ""
 
-#: extension/cutscape/add_window.py:160
+#: extension/cutscape/add_window.py:167
 #: extension/cutscape/cut_window.py:160
 #: extension/cutscape/cut_window.py:178
 msgid "Done"
 msgstr ""
 
-#: extension/cutscape/add_window.py:157
+#: extension/cutscape/add_window.py:164
 msgid "Your cutter is ready"
 msgstr ""
 
-#: extension/cutscape/add_window.py:158
+#: extension/cutscape/add_window.py:165
 msgid "One more step"
 msgstr ""
 
@@ -661,7 +670,7 @@ msgid "Cutting vinyl"
 msgstr ""
 
 #: extension/cutscape/cut_window.py:196
-#: extension/cutscape/cutter.py:464
+#: extension/cutscape/cutter.py:425
 msgid "cutter"
 msgstr ""
 
@@ -742,11 +751,11 @@ msgstr ""
 msgid "{what}, cut in {time}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:507
+#: extension/cutscape/cutter.py:526
 msgid "No cutter has been added."
 msgstr ""
 
-#: extension/cutscape/cutter.py:508
+#: extension/cutscape/cutter.py:527
 msgid "Removed the cutter you added."
 msgstr ""
 
@@ -770,15 +779,20 @@ msgstr ""
 msgid "the printer queue {queue}"
 msgstr ""
 
-#: extension/cutscape/cutter.py:476
-msgid "Set its language and steps per mm on Cut's Device tab."
+#: extension/cutscape/cutter.py:436
+#, python-brace-format
+msgid "Your {model} is added, connected through {connection}. Adding another replaces it."
 msgstr ""
 
-#: extension/cutscape/cutter.py:480
+#: extension/cutscape/cutter.py:495
+msgid "Set its language and steps per mm on Cut's Custom cutter tab."
+msgstr ""
+
+#: extension/cutscape/cutter.py:499
 msgid "To check it, open Extensions > CutScape > Cut, choose Send a 50 mm test square and click Apply."
 msgstr ""
 
-#: extension/cutscape/cutter.py:489
+#: extension/cutscape/cutter.py:508
 msgid "Cut knows its speed and blade offset: leave both at 0 to use them."
 msgstr ""
 
@@ -816,7 +830,7 @@ msgstr ""
 msgid "the serial port {port}"
 msgstr ""
 
-#: extension/cutscape/cutter.py:465
+#: extension/cutscape/cutter.py:484
 #, python-brace-format
 msgid "Added your {model}, connected through {connection}."
 msgstr ""
@@ -830,17 +844,17 @@ msgstr ""
 msgid "CutScape doesn't know {address}. Enter the name of a printer queue, a usb://… address, a USB id such as usb:0483:5750, a device file or a serial port."
 msgstr ""
 
-#: extension/cutscape/cutter.py:468
+#: extension/cutscape/cutter.py:487
 #, python-brace-format
 msgid "It calls itself {device}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:495
+#: extension/cutscape/cutter.py:514
 #, python-brace-format
 msgid "It's usually listed with force {force} and speed {speed}."
 msgstr ""
 
-#: extension/cutscape/cutter.py:516
+#: extension/cutscape/cutter.py:535
 #, python-brace-format
 msgid "Removed its printer queue {queue}."
 msgstr ""
@@ -869,11 +883,11 @@ msgstr ""
 msgid "Its printer queue {queue} had stopped: restarted it."
 msgstr ""
 
-#: extension/cutscape/cutter.py:445
+#: extension/cutscape/cutter.py:465
 msgid "More than one possible cutter is connected. Enter the address of yours in the Address field and click Apply again:"
 msgstr ""
 
-#: extension/cutscape/cutter.py:492
+#: extension/cutscape/cutter.py:511
 #, python-brace-format
 msgid "Its usual blade offset is {offset:g} mm."
 msgstr ""
